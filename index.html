@@ -341,8 +341,8 @@ function spinDie(c,v){
   const cube=$('#d'+c+' .cube'),[x,y]=ROT[v];$('#d'+c).classList.add('show');
   if(reduced){cube.style.transform=cubeT(0,x,y,0);return Promise.resolve()}
   spinning[c]=1;const r=()=>Math.random()*360|0,sx=Math.random()<.5?-1:1,sy=Math.random()<.5?-1:1;
-  const an=cube.animate([{transform:cube.style.transform||cubeT(0,0,0,0)},{transform:cubeT(-26,r(),r(),r()),offset:.3},{transform:cubeT(-4,x+360*sx+40,y+360*sy-30,25),offset:.62},{transform:cubeT(-9,x+720*sx-12,y+720*sy+10,-6),offset:.8},{transform:cubeT(0,x+720*sx,y+720*sy,0)}],{duration:560,easing:'cubic-bezier(.25,.6,.35,1)'});
-  return new Promise(res=>{const done=()=>{spinning[c]=0;cube.style.transform=cubeT(0,x,y,0);res()};an.onfinish=done;an.oncancel=done;setTimeout(()=>{if(spinning[c])done()},900)});
+  const an=cube.animate([{transform:cube.style.transform||cubeT(0,0,0,0)},{transform:cubeT(-26,r(),r(),r()),offset:.3},{transform:cubeT(-4,x+360*sx+40,y+360*sy-30,25),offset:.62},{transform:cubeT(-9,x+720*sx-12,y+720*sy+10,-6),offset:.8},{transform:cubeT(0,x+720*sx,y+720*sy,0)}],{duration:680,easing:'cubic-bezier(.25,.6,.35,1)'});
+  return new Promise(res=>{const done=()=>{spinning[c]=0;cube.style.transform=cubeT(0,x,y,0);res()};an.onfinish=done;an.oncancel=done;setTimeout(()=>{if(spinning[c])done()},1000)});
 }
 /* pawn motion */
 function hop(c,k,dur,h=.45,spin=0){
