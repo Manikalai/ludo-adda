@@ -51,6 +51,7 @@ button,input{font:inherit;color:inherit}
     <button class="btn" id="goPass"><i style="background:#1f7ae0"><svg><use href="#pawn"/></svg></i>Pass and play</button>
   </div>
   <p class="small">Online: create a room, send the link, your friends tap Join and you play live.</p>
+  <p class="small" style="margin:0"><span id="verTxt"></span> · <button id="updBtn" style="background:none;border:0;color:#ffd84d;font-weight:800;cursor:pointer;padding:8px 4px;font-size:14px">Check for update</button></p>
   <p class="small hide" id="iosHint">To install on iPhone: tap the Share button in Safari, then Add to Home Screen.</p>
 </section>
 
@@ -268,7 +269,7 @@ function botPick(s){
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=localStorage.getItem('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const SV='3',SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261207111411',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -619,7 +620,35 @@ $('#roomLeave').addEventListener('click',()=>{
 /* ---------- install as an app (PWA) ---------- */
 let installEvt=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- always up to date ---------- */
+const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
+let swReg=null,pendingUpdate=false;
+if(swOK)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{});
+async function flushAndReload(){
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  try{if(swReg){await swReg.update();swReg.waiting?.postMessage('skip')}}catch(e){}
+  const keep=location.hash;location.replace(location.pathname+'?u='+Date.now()+keep);
+}
+async function checkUpdate(manual){
+  if(!navigator.onLine){if(manual)toast('You are offline');return}
+  let v=null;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok)v=(await r.json()).v}catch(e){}
+  if(!v){if(manual)toast('Could not check for updates');return}
+  if(v===APP_VERSION){if(manual)toast('You have the latest version');pendingUpdate=false;return}
+  let tried='';try{tried=sessionStorage.getItem('ludo-upd')}catch(e){}
+  if(tried===v&&!manual)return; /* already reloaded once for this version; GitHub may still be catching up */
+  try{sessionStorage.setItem('ludo-upd',v)}catch(e){}
+  if(g&&g.status==='playing'&&!manual){if(!pendingUpdate){pendingUpdate=true;toast('Update ready. It installs after this game.')}return}
+  toast('Updating…');setTimeout(flushAndReload,400);
+}
+checkUpdate(false);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(false)});
+addEventListener('online',()=>checkUpdate(false));
+setInterval(()=>{if(pendingUpdate&&(!g||g.status!=='playing'))checkUpdate(false)},5000);
+setInterval(()=>{if(document.visibilityState==='visible')checkUpdate(false)},60000); /* live: pick up new versions within a minute */
+$('#updBtn').addEventListener('click',()=>checkUpdate(true));
+{const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(APP_VERSION);$('#verTxt').textContent=m?'Version '+new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Version '+APP_VERSION}
+/* clean the one-time ?u= marker out of the address bar */
+if(/[?&]u=\d+/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#installBtn').classList.remove('hide')});
 addEventListener('appinstalled',()=>{installEvt=null;$('#installBtn').classList.add('hide');toast('Ludo Pasanga installed!')});
 $('#installBtn').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$('#installBtn').classList.add('hide')});
