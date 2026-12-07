@@ -258,26 +258,37 @@ addEventListener('pointerdown',ac,true);addEventListener('keydown',ac,true);
 function tone(f,dur,o={}){const a=muted?null:ac();if(!a)return;const t=a.currentTime+(o.at||0),os=a.createOscillator(),gn=a.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+dur);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(o.vol||.18,t+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);os.connect(gn).connect(a.destination);os.start(t);os.stop(t+dur+.02)}
 function noise(dur,o={}){const a=muted?null:ac();if(!a)return;const t=a.currentTime+(o.at||0),n=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const src=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=o.freq||2500;f.Q.value=o.q||1.2;gn.gain.value=o.vol||.5;src.connect(f).connect(gn).connect(a.destination);src.start(t)}
 const SFX={
-  roll(){for(let i=0;i<7;i++){noise(.05,{at:i*.075,freq:1800+Math.random()*2200,vol:.55});tone(300+Math.random()*500,.04,{at:i*.075,type:'square',vol:.03})}},
-  land(){noise(.09,{freq:900,q:.8,vol:.7});tone(190,.14,{to:90,type:'triangle',vol:.25})},
+  roll(){
+    /* dice shaken in a cup, then thrown and bouncing on the wooden board */
+    let t=0;for(let i=0;i<10;i++){t+=.025+Math.random()*.02;noise(.025,{at:t,freq:3500+Math.random()*1500,q:4,vol:.5});if(i%3===0)tone(2200+Math.random()*800,.02,{at:t,vol:.04})}
+    t+=.06;const gaps=[.11,.085,.065,.05,.04];
+    gaps.forEach((gp,i)=>{const v=1-i*.16;noise(.04,{at:t,freq:1400+Math.random()*900,q:5,vol:.9*v});tone(650+Math.random()*450,.05,{at:t,type:'triangle',vol:.2*v});tone(150,.06,{at:t,to:90,type:'sine',vol:.18*v});t+=gp});
+  },
+  land(){noise(.07,{freq:1100,q:3,vol:.8});tone(820,.06,{type:'triangle',vol:.18});tone(170,.12,{to:85,type:'triangle',vol:.28})},
   step(){tone(640,.06,{type:'triangle',vol:.12})},
   out(){tone(440,.18,{to:880,type:'triangle',vol:.18})},
   capture(){
-    /* whack, then a cartoon "AAAAAH!" from the pawn sent home */
+    /* whack, a quick "oh!" gasp, then a funny lady shriek "EEEEEK-aaah!" */
     noise(.12,{freq:500,q:.7,vol:.9});tone(160,.18,{to:60,type:'triangle',vol:.3});
     const a=muted?null:ac();if(!a)return;
-    const t=a.currentTime+.08,len=1.1,pitch=520+Math.random()*120;
-    const os=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),out=a.createGain(),mix=a.createGain();
-    os.type='sawtooth';
-    os.frequency.setValueAtTime(pitch*.8,t);os.frequency.exponentialRampToValueAtTime(pitch*1.45,t+.18);
-    os.frequency.setValueAtTime(pitch*1.45,t+.55);os.frequency.exponentialRampToValueAtTime(pitch*.55,t+len);
-    lfo.frequency.value=9;lg.gain.value=pitch*.06;lfo.connect(lg).connect(os.frequency);
-    [[850,6,1],[1250,7,.7],[2800,8,.25]].forEach(([f,q,v])=>{const bp=a.createBiquadFilter(),g2=a.createGain();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;g2.gain.value=v;os.connect(bp).connect(g2).connect(mix)});
-    const n=Math.floor(a.sampleRate*len),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
-    const ns=a.createBufferSource(),nf=a.createBiquadFilter(),ng=a.createGain();ns.buffer=buf;nf.type='bandpass';nf.frequency.value=1800;nf.Q.value=1;ng.gain.value=.12;ns.connect(nf).connect(ng).connect(mix);
-    out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.9,t+.06);out.gain.setValueAtTime(.9,t+.6);out.gain.exponentialRampToValueAtTime(.0001,t+len);
-    mix.connect(out).connect(a.destination);
-    os.start(t);lfo.start(t);ns.start(t);os.stop(t+len+.05);lfo.stop(t+len+.05);ns.stop(t+len+.05);
+    const voice=(t0,len,curve,formants,vib,loud)=>{
+      const os=a.createOscillator(),os2=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),lg2=a.createGain(),mix=a.createGain(),out=a.createGain();
+      os.type='sawtooth';os2.type='sawtooth';os2.detune.value=14;
+      curve.forEach(([dt,f],i)=>{const fn=i?'exponentialRampToValueAtTime':'setValueAtTime';os.frequency[fn](f,t0+dt);os2.frequency[fn](f,t0+dt)});
+      lfo.frequency.setValueAtTime(vib[0],t0);lfo.frequency.linearRampToValueAtTime(vib[1],t0+len);lg.gain.value=curve[1][1]*vib[2];lg2.gain.value=curve[1][1]*vib[2];
+      lfo.connect(lg).connect(os.frequency);lfo.connect(lg2).connect(os2.frequency);
+      formants.forEach(([f,q,v])=>{const bp=a.createBiquadFilter(),g2=a.createGain();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;g2.gain.value=v;os.connect(bp);os2.connect(bp);bp.connect(g2).connect(mix)});
+      const n=Math.floor(a.sampleRate*len),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+      const ns=a.createBufferSource(),nf=a.createBiquadFilter(),ng=a.createGain();ns.buffer=buf;nf.type='bandpass';nf.frequency.value=3200;nf.Q.value=1.5;ng.gain.value=.08;ns.connect(nf).connect(ng).connect(mix);
+      out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(loud,t0+.03);out.gain.setValueAtTime(loud,t0+len*.7);out.gain.exponentialRampToValueAtTime(.0001,t0+len);
+      mix.connect(out).connect(a.destination);[os,os2,lfo,ns].forEach(x=>{x.start(t0);x.stop(t0+len+.05)});
+    };
+    const t=a.currentTime+.06,p=1+Math.random()*.12;
+    /* "oh!" */
+    voice(t,.16,[[0,620*p],[.06,880*p],[.16,700*p]],[[900,5,1],[1300,6,.6],[2900,8,.3]],[6,6,.01],.55);
+    /* "EEEEEEK" rising, wobbling, cracking up, then sliding down "aaah" */
+    const s0=t+.24;
+    voice(s0,1.25,[[0,800*p],[.1,1250*p],[.45,1350*p],[.55,1650*p],[.75,1500*p],[1.25,600*p]],[[1000,4,.8],[2300,6,1],[3200,8,.45],[600,3,.35]],[11,6,.035],.85);
   },
   home(){
     /* trumpet-style fanfare, a held major chord, sparkles on top */
