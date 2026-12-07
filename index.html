@@ -262,10 +262,34 @@ const SFX={
   land(){noise(.09,{freq:900,q:.8,vol:.7});tone(190,.14,{to:90,type:'triangle',vol:.25})},
   step(){tone(640,.06,{type:'triangle',vol:.12})},
   out(){tone(440,.18,{to:880,type:'triangle',vol:.18})},
-  capture(){tone(700,.35,{to:110,type:'sawtooth',vol:.12});noise(.25,{freq:600,vol:.5,at:.05})},
-  home(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,{at:i*.09,type:'triangle',vol:.16}))},
+  capture(){
+    /* whack, then a cartoon "AAAAAH!" from the pawn sent home */
+    noise(.12,{freq:500,q:.7,vol:.9});tone(160,.18,{to:60,type:'triangle',vol:.3});
+    const a=muted?null:ac();if(!a)return;
+    const t=a.currentTime+.08,len=1.1,pitch=520+Math.random()*120;
+    const os=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),out=a.createGain(),mix=a.createGain();
+    os.type='sawtooth';
+    os.frequency.setValueAtTime(pitch*.8,t);os.frequency.exponentialRampToValueAtTime(pitch*1.45,t+.18);
+    os.frequency.setValueAtTime(pitch*1.45,t+.55);os.frequency.exponentialRampToValueAtTime(pitch*.55,t+len);
+    lfo.frequency.value=9;lg.gain.value=pitch*.06;lfo.connect(lg).connect(os.frequency);
+    [[850,6,1],[1250,7,.7],[2800,8,.25]].forEach(([f,q,v])=>{const bp=a.createBiquadFilter(),g2=a.createGain();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;g2.gain.value=v;os.connect(bp).connect(g2).connect(mix)});
+    const n=Math.floor(a.sampleRate*len),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+    const ns=a.createBufferSource(),nf=a.createBiquadFilter(),ng=a.createGain();ns.buffer=buf;nf.type='bandpass';nf.frequency.value=1800;nf.Q.value=1;ng.gain.value=.12;ns.connect(nf).connect(ng).connect(mix);
+    out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.9,t+.06);out.gain.setValueAtTime(.9,t+.6);out.gain.exponentialRampToValueAtTime(.0001,t+len);
+    mix.connect(out).connect(a.destination);
+    os.start(t);lfo.start(t);ns.start(t);os.stop(t+len+.05);lfo.stop(t+len+.05);ns.stop(t+len+.05);
+  },
+  home(){
+    /* trumpet-style fanfare, a held major chord, sparkles on top */
+    const br=(f,at,dur,v=.13)=>{tone(f,dur,{at,type:'sawtooth',vol:v*.5});tone(f*2,dur,{at,type:'triangle',vol:v*.6});tone(f*1.003,dur,{at,type:'square',vol:v*.25})};
+    br(523,0,.14);br(523,.14,.1);br(523,.24,.1);br(659,.34,.16);br(784,.5,.16);
+    [523,659,784,1047].forEach(f=>br(f,.68,.9,.11));
+    tone(131,1.1,{at:.68,type:'triangle',vol:.22});
+    for(let i=0;i<10;i++)tone(1800+Math.random()*2400,.12,{at:.75+i*.07,vol:.07});
+    noise(.6,{at:.68,freq:6000,q:.5,vol:.15});
+  },
   turn(){tone(880,.15,{vol:.14});tone(1320,.25,{at:.1,vol:.12})},
-  win(){[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.28,{at:i*.14,type:'triangle',vol:.18}))}
+  win(){[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.28,{at:i*.14,type:'triangle',vol:.18}));[523,659,784,1047].forEach(f=>tone(f,1.4,{at:.85,type:'triangle',vol:.1}));for(let i=0;i<6;i++)noise(.5,{at:.8+i*.18,freq:1200+i*300,q:.4,vol:.35});for(let i=0;i<14;i++)tone(2000+Math.random()*2500,.1,{at:.9+i*.08,vol:.06})}
 };
 function setMute(m){muted=m;try{localStorage.setItem('ludo-mute',m?'1':'0')}catch(e){}const b=$('#muteBtn');b.setAttribute('aria-pressed',m);b.setAttribute('aria-label',m?'Turn sound on':'Turn sound off');b.querySelector('.w').style.display=m?'none':'';b.querySelector('.x').style.display=m?'':'none';if(!m)SFX.turn()}
 $('#muteBtn').addEventListener('click',()=>setMute(!muted));setMute(muted);
@@ -331,7 +355,7 @@ async function animate(mv){
   TK.flat().forEach(b=>b.classList.remove('go'));
   if(mv.from<0){const[x,y]=pos(mv.c,0);setTok(mv.c,mv.k,x,y,1);SFX.out();await sleep(230)}
   else for(let p=mv.from+1;p<=mv.to;p++){const[x,y]=pos(mv.c,p);setTok(mv.c,mv.k,x,y,1);SFX.step();await sleep(140)}
-  if(mv.cap?.length){SFX.capture();await sleep(160)}else if(mv.to===56)SFX.home();
+  if(mv.cap?.length){SFX.capture();await sleep(350)}else if(mv.to===56)SFX.home();
   busy=false;
 }
 function setState(ng){queue=queue.then(async()=>{const prev=g;g=ng;changedAt=Date.now();const mv=ng.mv;
