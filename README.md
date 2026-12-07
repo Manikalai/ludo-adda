@@ -1,4 +1,4 @@
-# Ludo Adda
+# Ludo Pasanga
 
 Online Ludo you can play with friends by sharing a link. No accounts needed.
 
