@@ -260,7 +260,7 @@ function botPick(s){
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=localStorage.getItem('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const SAMPLES={roll:'sounds/roll.mp3',kill:'sounds/kill.mp3',home:'sounds/home.mp3'},BUF={};let loading=false,lastOwnRoll=0;
+const SV='3',SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
