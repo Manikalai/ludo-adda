@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ludo Pasanga</title>
 <meta name="theme-color" content="#0b2f6b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ludo Pasanga">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'%3E%3Cpath d='M7 42c0-6 4-10 9-12l1.5-3.5C12.5 24 10 20 10 15a10 10 0 0 1 20 0c0 5-2.5 9-7.5 11.5L24 30c5 2 9 6 9 12z' fill='%23e63946' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -46,9 +46,11 @@ button,input{font:inherit;color:inherit}
   <div class="menu">
     <button class="btn" id="goOnline"><i style="background:#e63946"><svg><use href="#pawn"/></svg></i>Play with friends online</button>
     <button class="btn" id="goBot"><i style="background:#23a455"><svg><use href="#pawn"/></svg></i>Play vs computer</button>
+    <button class="btn hide" id="installBtn" style="background:#ffd84d"><i style="background:#0b2f6b"><svg viewBox="0 0 24 24" style="width:18px;height:18px" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i>Install app</button>
     <button class="btn" id="goPass"><i style="background:#1f7ae0"><svg><use href="#pawn"/></svg></i>Pass and play</button>
   </div>
   <p class="small">Online: create a room, send the link, your friends tap Join and you play live.</p>
+  <p class="small hide" id="iosHint">To install on iPhone: tap the Share button in Safari, then Add to Home Screen.</p>
 </section>
 
 <style>
@@ -598,6 +600,15 @@ $('#roomLeave').addEventListener('click',()=>{
   if(d&&d.status==='waiting'){if(d.host===me)publish(TOP(code),null,true);else publish(TOP(code)+'/req',{id:me,leave:true})}
   leaveGame(false);openOnline();
 });
+/* ---------- install as an app (PWA) ---------- */
+let installEvt=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#installBtn').classList.remove('hide')});
+addEventListener('appinstalled',()=>{installEvt=null;$('#installBtn').classList.add('hide');toast('Ludo Pasanga installed!')});
+$('#installBtn').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$('#installBtn').classList.add('hide')});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('#iosHint').classList.remove('hide');
+
 /* ---------- boot ---------- */
 function start(){
   const m=/^#room-([A-Za-z0-9]{4,6})$/.exec(location.hash||'');
