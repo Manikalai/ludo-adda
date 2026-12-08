@@ -168,6 +168,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 .over .panel{background:#0e3a80;width:min(100%,380px);text-align:center}
 .over h2{font-size:34px}
 .rank{display:grid;gap:8px;text-align:left}
+#tossList .item{transition:background .08s,transform .08s;border:2px solid transparent}#tossList .item.hot{background:#fff;color:#0b2f6b;transform:scale(1.04)}#tossList .item.win{background:#ffd84d;color:#3a2a00;border-color:#fff;transform:scale(1.06)}#tossList .item.win small,#tossList .item.hot small{color:#5a4300}
 </style>
 <section id="sGame" class="scr game hide">
   <div class="gbar"><button class="back" id="gameMenu" aria-label="Back to menu">‹</button><span class="t" id="gInfo"></span><button class="back" id="muteBtn" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
@@ -175,6 +176,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
   <div class="board" id="board"></div>
   <div class="prow"><div class="pl" id="p0"></div><div class="pl right" id="p3"></div></div>
 </section>
+<div class="over hide" id="tossO"><div class="panel"><h2>Who starts?</h2><p class="small" style="margin:0 auto">The toss winner starts first with one pawn already out. Everyone else needs a 6.</p><div class="rank" id="tossList"></div><button class="btn" id="tossBtn">Toss</button><p class="small hide" id="tossWait" style="margin:0 auto"></p></div></div>
 <div class="over hide" id="over"><div class="panel"><h2 id="overTitle">Game over</h2><div class="rank" id="rank"></div><button class="btn" id="again">Play again</button><button class="btn alt" id="overMenu">Menu</button></div></div>
 <div class="over hide" id="confirm"><div class="panel"><h2>Leave this game?</h2><p class="small" style="margin:0 auto" id="confirmTxt">Your progress in this game will be lost.</p><button class="btn" id="cfYes">Leave</button><button class="btn alt" id="cfNo">Keep playing</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -226,8 +228,9 @@ let u='';demo.forEach(([c,p,k])=>{const[x,y]=pos(c,p,k);u+=`<use href="#pawn" x=
 $('#demo').innerHTML=boardSVG(u,false)}
 
 /* ---------- rules ---------- */
-/* every player starts with one pawn already on their start square, so nobody waits for a 6 to begin */
-function newGame(cols){return{status:'playing',cols,tok:[0,1,2,3].map(c=>cols.includes(c)?[0,-1,-1,-1]:[-1,-1,-1,-1]),turn:cols[0],phase:'roll',dice:null,sixes:0,last:null,mv:null,mvn:0,win:[],note:'',seq:0}}
+/* a game opens with a toss: the winner starts first with one pawn already out, everyone else waits for a 6 */
+function newGame(cols){return{status:'playing',cols,tok:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:cols[0],phase:'toss',dice:null,sixes:0,last:null,mv:null,mvn:0,win:[],note:'',seq:0}}
+function doToss(s,w){s.tok[w][0]=0;s.turn=w;s.phase='roll';s.toss={w};s.note=''}
 function legal(s,c,d){const r=[];s.tok[c].forEach((p,k)=>{if(p<0){if(d===6)r.push({k,from:p,to:0})}else if(p<56&&p+d<=56)r.push({k,from:p,to:p+d})});return r}
 function nextTurn(s){const live=s.cols.filter(c=>!s.win.includes(c));if(!live.length)return s.turn;let i=s.cols.indexOf(s.turn);for(let n=0;n<4;n++){i=(i+1)%s.cols.length;if(live.includes(s.cols[i]))return s.cols[i]}return live[0]}
 function pass(s){s.sixes=0;s.dice=null;s.phase='roll';s.turn=nextTurn(s)}
@@ -270,7 +273,7 @@ function botPick(s){
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=localStorage.getItem('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261208161843',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261208162151',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -419,9 +422,10 @@ function renderPanels(){
     $('#n'+c).textContent=nameOf(c);
     const place=g.win.indexOf(c);const home=g.tok[c].filter(p=>p===56).length;
     let st=place>=0?['1st','2nd','3rd','4th'][place]+' place':home+'/4 home';
-    if(g.status==='playing'&&g.turn===c&&place<0)st=g.phase==='roll'?(canAct(c)?'Tap the die':'Rolling…'):(canAct(c)?'Pick a pawn':'Moving…');
+    if(g.status==='playing'&&g.phase==='toss')st='Waiting for the toss';
+    else if(g.status==='playing'&&g.turn===c&&place<0)st=g.phase==='roll'?(canAct(c)?'Tap the die':'Rolling…'):(canAct(c)?'Pick a pawn':'Moving…');
     $('#s'+c).textContent=st;
-    const active=g.status==='playing'&&g.turn===c;el.classList.toggle('on',active);
+    const active=g.status==='playing'&&g.phase!=='toss'&&g.turn===c;el.classList.toggle('on',active);
     const d=$('#d'+c),live=active&&g.phase==='roll'&&canAct(c)&&!busy;
     d.classList.toggle('live',live);d.disabled=!live;
     const v=active&&g.dice?g.dice:(g.last&&g.last.c===c?g.last.d:0);
@@ -436,6 +440,7 @@ function render(){
   const m=movable();TK.flat().forEach(b=>b.classList.remove('go'));m.forEach(x=>TK[g.turn][x.k].classList.add('go'));
   if(g.note&&g.seq!==shownNote){shownNote=g.seq;toast(g.note)}
   if(g.status==='done'){showOver()}else $('#over').classList.add('hide');
+  if(g.status==='playing'&&g.phase==='toss')showToss();else if(!tossAnim)$('#tossO').classList.add('hide');
   schedule();
 }
 async function animate(mv){
@@ -451,6 +456,7 @@ async function animate(mv){
 }
 function setState(ng){queue=queue.then(async()=>{const prev=g;g=ng;changedAt=Date.now();const mv=ng.mv;
   const same=prev&&prev.code===ng.code&&prev.status==='playing';
+  if(prev&&prev.phase==='toss'&&ng.phase!=='toss'&&ng.toss){if(localToss)localToss=false;else{const keep=g;g=prev;await roulette(ng.toss.w);g=keep}}
   if(same&&ng.last&&ng.last.n!==prev.last?.n&&ng.last.n!==localRollN){SFX.land();await spinDie(ng.last.c,ng.last.d)}
   if(mv&&same&&mv.n!==prev.mv?.n){if(!reduced){try{await animate(mv)}catch(e){busy=false}}else if(mv.cap?.length)SFX.capture();else if(mv.to===56)SFX.home()}
   if(ng.status==='done'&&prev?.status!=='done')SFX.win();
@@ -470,17 +476,45 @@ async function rollFor(c){
 }
 function moveClick(c,k){if(!g||busy||g.phase!=='move'||g.turn!==c||!canAct(c))return;if(!legal(g,c,g.dice).some(m=>m.k===k))return;const ng=clone(g);doMove(ng,k);commit(ng)}
 TK.forEach((a,c)=>a.forEach((b,k)=>b.addEventListener('click',()=>moveClick(c,k))));
+/* ---------- toss ---------- */
+let tossAnim=false,localToss=false;
+const canToss=()=>mode==='local'||(mode==='online'&&g?.host===me);
+function showToss(){
+  if(tossAnim)return;$('#tossO').classList.remove('hide');
+  $('#tossList').innerHTML=g.cols.map(c=>`<div class="item" data-tc="${c}"><span class="dot" style="background:${HEX[c]}"><svg viewBox="0 0 40 50"><use href="#pawn"/></svg></span><b>${esc(nameOf(c))}</b><small>${NAME[c]}</small></div>`).join('');
+  const can=canToss();$('#tossBtn').classList.toggle('hide',!can);$('#tossWait').classList.toggle('hide',can);
+  if(!can){const h=g.players?.find(p=>p.id===g.host);$('#tossWait').textContent='Waiting for '+(h?.name||'the host')+' to toss…'}
+}
+async function roulette(w){
+  tossAnim=true;$('#tossO').classList.remove('hide');$('#tossBtn').classList.add('hide');$('#tossWait').classList.add('hide');
+  const rows=[...document.querySelectorAll('#tossList .item')],n=rows.length,wi=Math.max(0,g.cols.indexOf(w));
+  const steps=reduced?1:n*3+wi+1;
+  for(let i=0;i<steps;i++){const k=reduced?wi:i%n;rows.forEach((r,j)=>r.classList.toggle('hot',j===k));tone(500+k*120,.05,{type:'triangle',vol:.1});await sleep(55+Math.pow(i/steps,2)*260)}
+  rows.forEach((r,j)=>{r.classList.remove('hot');r.classList.toggle('win',j===wi)});SFX.turn();
+  $('#tossWait').classList.remove('hide');{const nm=nameOf(w);$('#tossWait').textContent=nm==='You'?'You win the toss and start with a pawn out!':nm+' wins the toss and starts with a pawn out!'}
+  await sleep(1500);$('#tossO').classList.add('hide');tossAnim=false;
+}
+async function doTossClick(){
+  if(!g||g.phase!=='toss'||tossAnim)return;
+  const w=g.cols[(rnd6()*7+Math.floor(Math.random()*1000))%g.cols.length];
+  localToss=true;await roulette(w);
+  if(!g||g.phase!=='toss')return;
+  const ng=clone(g);doToss(ng,w);ng.note='';commit(ng);
+}
+$('#tossBtn').addEventListener('click',doTossClick);
 function schedule(){
   clearTimeout(autoT);clearTimeout(botT);
-  if(!g||g.status!=='playing'||busy)return;
+  if(!g||g.status!=='playing'||busy||g.phase==='toss')return;
   const c=g.turn,seq=g.seq;
   if(mode==='local'&&lp[c].type==='bot'){botT=setTimeout(async()=>{if(!g||g.seq!==seq||busy)return;if(g.phase==='roll')await rollFor(c);else{const ng=clone(g);doMove(ng,botPick(ng));commit(ng)}},g.phase==='roll'?700:450);return}
   if(g.phase==='move'&&canAct(c)){const m=legal(g,c,g.dice);const froms=new Set(m.map(x=>x.from));if(froms.size===1){autoT=setTimeout(()=>{if(g&&g.seq===seq&&!busy)moveClick(c,m[0].k)},420)}}
 }
 /* online: take over for a player who has gone quiet */
 setInterval(()=>{
-  if(mode!=='online'||!g||g.status!=='playing'||busy||canAct(g.turn))return;
+  if(mode!=='online'||!g||g.status!=='playing'||busy)return;
   if(!g.players?.some(p=>p.id===me))return;
+  if(g.phase==='toss'){if(me!==g.host&&!tossAnim&&Date.now()-changedAt>60000)doTossClick();return}
+  if(canAct(g.turn))return;
   const lim=me===g.host?45000:60000;if(Date.now()-changedAt<lim)return;
   const ng=clone(g),c=ng.turn;if(ng.phase==='roll')doRoll(ng,rnd6());
   if(ng.phase==='move'&&ng.turn===c)doMove(ng,botPick(ng));
