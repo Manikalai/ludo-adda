@@ -226,7 +226,8 @@ let u='';demo.forEach(([c,p,k])=>{const[x,y]=pos(c,p,k);u+=`<use href="#pawn" x=
 $('#demo').innerHTML=boardSVG(u,false)}
 
 /* ---------- rules ---------- */
-function newGame(cols){return{status:'playing',cols,tok:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:cols[0],phase:'roll',dice:null,sixes:0,last:null,mv:null,mvn:0,win:[],note:'',seq:0}}
+/* every player starts with one pawn already on their start square, so nobody waits for a 6 to begin */
+function newGame(cols){return{status:'playing',cols,tok:[0,1,2,3].map(c=>cols.includes(c)?[0,-1,-1,-1]:[-1,-1,-1,-1]),turn:cols[0],phase:'roll',dice:null,sixes:0,last:null,mv:null,mvn:0,win:[],note:'',seq:0}}
 function legal(s,c,d){const r=[];s.tok[c].forEach((p,k)=>{if(p<0){if(d===6)r.push({k,from:p,to:0})}else if(p<56&&p+d<=56)r.push({k,from:p,to:p+d})});return r}
 function nextTurn(s){const live=s.cols.filter(c=>!s.win.includes(c));if(!live.length)return s.turn;let i=s.cols.indexOf(s.turn);for(let n=0;n<4;n++){i=(i+1)%s.cols.length;if(live.includes(s.cols[i]))return s.cols[i]}return live[0]}
 function pass(s){s.sixes=0;s.dice=null;s.phase='roll';s.turn=nextTurn(s)}
@@ -269,7 +270,7 @@ function botPick(s){
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=localStorage.getItem('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261208124229',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261208161843',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
