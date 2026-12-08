@@ -99,6 +99,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
   <div class="panel">
     <h2>How many players?</h2>
     <div class="chips" id="localN"><button class="chip" data-n="2" aria-pressed="false">2</button><button class="chip" data-n="3" aria-pressed="false">3</button><button class="chip" data-n="4" aria-pressed="true">4</button></div>
+    <input class="link" id="lnick" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
     <p class="small" style="text-align:left;margin:0" id="setupNote">You play Red. The computer plays the other colours.</p>
     <button class="btn" id="localStart">Start game</button>
   </div>
@@ -130,7 +131,11 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 @container (max-width:200px){.pl .av{display:none}}
 @container (max-width:150px){.pl .pn b{font-size:15px}.pl .pn small{font-size:12px}}
 .gbar{display:flex;align-items:center;gap:10px;min-width:0}
-.gbar .back{flex:none;display:grid;place-items:center;color:#fff}.gbar .t{flex:1;font-weight:800;color:var(--mute);font-size:15px}
+.gbar .back{flex:none;display:grid;place-items:center;color:#fff}.gbar .t{flex:1;font-weight:800;color:var(--mute);font-size:15px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.auto{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 8px;border-radius:12px;border:0;background:var(--card);color:#fff;font-weight:800;font-size:14px;white-space:nowrap}
+.auto i{width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.25);position:relative;transition:background .2s}.auto i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.auto[aria-checked=true] i{background:#23a455}.auto[aria-checked=true] i::after{transform:translateX(14px)}
+.game.land .gbar .t{display:none}
 .pl{--pc:#888;display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;background:var(--card);border:2px solid transparent;position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s}
 .pl.right{flex-direction:row-reverse;text-align:right}
 .pl.on{border-color:var(--pc);box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 35%,transparent)}
@@ -159,6 +164,9 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 .tk .sh{position:absolute;left:50%;bottom:4%;width:72%;height:17%;border-radius:50%;background:rgba(0,0,0,.32);transform:translateX(-50%);pointer-events:none}
 .boom{position:absolute;width:1.4%;height:1.4%;border-radius:2px;pointer-events:none;z-index:900}
 .tk.go{cursor:pointer;animation:bob .55s ease-in-out infinite alternate;z-index:500!important}
+.tk::after{content:"";position:absolute;left:50%;top:66%;width:210%;height:165%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0,#fff6b0 18%,#ffd84d 34%,rgba(255,200,40,.55) 50%,transparent 70%);opacity:0;pointer-events:none;z-index:-1;transition:opacity .3s}
+.tk.safe::after{opacity:1;animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{opacity:.55}}
 .tk.go::before{content:"";position:absolute;left:50%;bottom:-2%;width:110%;height:38%;border:2px solid #1b1f2e;border-radius:50%;transform:translateX(-50%);animation:ring 1s linear infinite}
 @keyframes bob{to{transform:translate(-50%,-80%) scale(var(--s,1))}}
 @keyframes ring{from{opacity:1}to{opacity:.2}}
@@ -171,7 +179,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 #tossList .item{transition:background .08s,transform .08s;border:2px solid transparent}#tossList .item.hot{background:#fff;color:#0b2f6b;transform:scale(1.04)}#tossList .item.win{background:#ffd84d;color:#3a2a00;border-color:#fff;transform:scale(1.06)}#tossList .item.win small,#tossList .item.hot small{color:#5a4300}
 </style>
 <section id="sGame" class="scr game hide">
-  <div class="gbar"><button class="back" id="gameMenu" aria-label="Back to menu">‹</button><span class="t" id="gInfo"></span><button class="back" id="muteBtn" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
+  <div class="gbar"><button class="back" id="gameMenu" aria-label="Back to menu">‹</button><span class="t" id="gInfo"></span><button class="auto" id="autoBtn" role="switch" aria-checked="false" aria-label="Auto roll"><i></i>Auto roll</button><button class="back" id="muteBtn" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
   <div class="prow"><div class="pl" id="p1"></div><div class="pl right" id="p2"></div></div>
   <div class="board" id="board"></div>
   <div class="prow"><div class="pl" id="p0"></div><div class="pl right" id="p3"></div></div>
@@ -273,7 +281,7 @@ function botPick(s){
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=localStorage.getItem('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261208162151',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261208163805',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -390,7 +398,7 @@ function isHuman(c){return mode==='local'?lp?.[c]?.type==='human':true}
 function canAct(c){if(!g||g.status!=='playing')return false;if(mode==='local')return isHuman(c);return g.players?.find(p=>p.c===c)?.id===me}
 function nameOf(c){
   if(mode==='local')return lp?.[c]?.name||NAME[c];
-  const p=g?.players?.find(x=>x.c===c);if(!p)return NAME[c];if(p.id===me)return 'You';return p.name||'Friend';
+  const p=g?.players?.find(x=>x.c===c);if(!p)return NAME[c];return p.name||(p.id===me?(myName||'Player'):'Friend');
 }
 /* each player sees their own colour in the bottom-left corner: turn the board view a quarter at a time */
 let rot=0;
@@ -411,7 +419,7 @@ function setTok(c,k,x0,y0,sc){const b=TK[c][k];const[x,y]=view(x0,y0);b.style.le
 function placeTokens(over={}){
   const groups={};
   for(let c=0;c<4;c++){const on=g&&g.cols.includes(c);TK[c].forEach(b=>b.classList.toggle('hide',!on));if(!on)continue;
-    g.tok[c].forEach((p0,k)=>{const p=(c+'-'+k) in over?over[c+'-'+k]:p0;const[x,y]=pos(c,p,k);const key=x.toFixed(2)+','+y.toFixed(2);(groups[key]??=[]).push([c,k,x,y])})}
+    g.tok[c].forEach((p0,k)=>{const p=(c+'-'+k) in over?over[c+'-'+k]:p0;TK[c][k].classList.toggle('safe',p>=0&&p<=50&&STAR.has((OFF[c]+p)%52));const[x,y]=pos(c,p,k);const key=x.toFixed(2)+','+y.toFixed(2);(groups[key]??=[]).push([c,k,x,y])})}
   Object.values(groups).forEach(a=>{const n=a.length;a.forEach(([c,k,x,y],i)=>{if(n===1)return setTok(c,k,x,y,1);const ang=i/n*2*Math.PI+.6,r=n>2?.22:.18;setTok(c,k,x+Math.cos(ang)*r,y+Math.sin(ang)*r*.8,n>2?.62:.74)})});
 }
 function movable(){if(!g||g.phase!=='move'||!canAct(g.turn)||busy)return[];return legal(g,g.turn,g.dice)}
@@ -447,7 +455,7 @@ async function animate(mv){
   busy=true;renderPanels();
   const over={};over[mv.c+'-'+mv.k]=mv.from;(mv.cap||[]).forEach(([o,j,q])=>over[o+'-'+j]=q);placeTokens(over);
   TK.flat().forEach(b=>b.classList.remove('go'));
-  const b=TK[mv.c][mv.k];b.style.zIndex=700;
+  const b=TK[mv.c][mv.k];b.style.zIndex=700;b.classList.remove('safe');
   if(mv.from<0){const[x,y]=pos(mv.c,0);b.style.transition='left .38s ease-in-out,top .38s ease-in-out,transform .2s';setTok(mv.c,mv.k,x,y,1);b.style.zIndex=700;hop(mv.c,mv.k,420,1.3,360);SFX.out();await sleep(430);b.style.transition=''}
   else for(let p=mv.from+1;p<=mv.to;p++){const[x,y]=pos(mv.c,p);setTok(mv.c,mv.k,x,y,1);b.style.zIndex=700;hop(mv.c,mv.k,175,.5);SFX.step();await sleep(180)}
   if(mv.cap?.length){SFX.capture();hop(mv.c,mv.k,260,.9);await sleep(150);await Promise.all(mv.cap.map(([o,j])=>knock(o,j)))}
@@ -491,7 +499,7 @@ async function roulette(w){
   const steps=reduced?1:n*3+wi+1;
   for(let i=0;i<steps;i++){const k=reduced?wi:i%n;rows.forEach((r,j)=>r.classList.toggle('hot',j===k));tone(500+k*120,.05,{type:'triangle',vol:.1});await sleep(55+Math.pow(i/steps,2)*260)}
   rows.forEach((r,j)=>{r.classList.remove('hot');r.classList.toggle('win',j===wi)});SFX.turn();
-  $('#tossWait').classList.remove('hide');{const nm=nameOf(w);$('#tossWait').textContent=nm==='You'?'You win the toss and start with a pawn out!':nm+' wins the toss and starts with a pawn out!'}
+  $('#tossWait').classList.remove('hide');$('#tossWait').textContent=nameOf(w)+' wins the toss and starts with a pawn out!';
   await sleep(1500);$('#tossO').classList.add('hide');tossAnim=false;
 }
 async function doTossClick(){
@@ -502,11 +510,17 @@ async function doTossClick(){
   const ng=clone(g);doToss(ng,w);ng.note='';commit(ng);
 }
 $('#tossBtn').addEventListener('click',doTossClick);
+/* auto roll: rolls your die for you on your turn; you still pick the pawn when there is a choice */
+let autoRoll=false;try{autoRoll=localStorage.getItem('ludo-autoroll')==='1'}catch(e){}
+function setAuto(v){autoRoll=v;try{localStorage.setItem('ludo-autoroll',v?'1':'0')}catch(e){}$('#autoBtn').setAttribute('aria-checked',String(v));if(g)schedule()}
+$('#autoBtn').addEventListener('click',()=>{setAuto(!autoRoll);toast(autoRoll?'Auto roll on: your die rolls by itself':'Auto roll off: tap the die to roll')});
+setAuto(autoRoll);
 function schedule(){
   clearTimeout(autoT);clearTimeout(botT);
   if(!g||g.status!=='playing'||busy||g.phase==='toss')return;
   const c=g.turn,seq=g.seq;
   if(mode==='local'&&lp[c].type==='bot'){botT=setTimeout(async()=>{if(!g||g.seq!==seq||busy)return;if(g.phase==='roll')await rollFor(c);else{const ng=clone(g);doMove(ng,botPick(ng));commit(ng)}},g.phase==='roll'?700:450);return}
+  if(autoRoll&&g.phase==='roll'&&canAct(c)&&isHuman(c)){autoT=setTimeout(()=>{if(g&&g.seq===seq&&!busy&&autoRoll)rollClick(c)},750);return}
   if(g.phase==='move'&&canAct(c)){const m=legal(g,c,g.dice);const froms=new Set(m.map(x=>x.from));if(froms.size===1){autoT=setTimeout(()=>{if(g&&g.seq===seq&&!busy)moveClick(c,m[0].k)},420)}}
 }
 /* online: take over for a player who has gone quiet */
@@ -523,7 +537,7 @@ setInterval(()=>{
 
 function showOver(){
   const o=$('#over');o.classList.remove('hide');
-  const winC=g.win[0];const mine=mode==='online'?g.players?.find(p=>p.c===winC)?.id===me:(lp?.[winC]?.name==='You');$('#overTitle').textContent=mine?'You win!':nameOf(winC)+' wins!';
+  const winC=g.win[0];$('#overTitle').textContent=nameOf(winC)+' wins!';
   $('#rank').innerHTML=g.win.map((c,i)=>`<div class="item"><span class="dot" style="background:${HEX[c]}"><svg viewBox="0 0 40 50"><use href="#pawn"/></svg></span><b>${esc(nameOf(c))}</b><small>${['1st','2nd','3rd','4th'][i]}</small></div>`).join('');
   const again=$('#again');
   if(mode==='online'&&g.host!==me){again.disabled=true;again.textContent='Host can restart'}else{again.disabled=false;again.textContent='Play again'}
@@ -535,11 +549,11 @@ $('#overMenu').addEventListener('click',()=>leaveGame(true));
 let localMode='bot',localN=4;
 function chipGroup(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;el.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(+b.dataset.n)})}
 chipGroup($('#localN'),n=>localN=n);
-$('#goBot').addEventListener('click',()=>{localMode='bot';$('#setupTitle').textContent='Play vs computer';$('#setupNote').textContent='You play Red. The computer plays the other colours.';show('sSetup')});
-$('#goPass').addEventListener('click',()=>{localMode='pass';$('#setupTitle').textContent='Pass and play';$('#setupNote').textContent='Everyone shares this device and takes turns tapping.';show('sSetup')});
-$('#localStart').addEventListener('click',()=>startLocal(localMode,localN));
+$('#goBot').addEventListener('click',()=>{localMode='bot';$('#lnick').classList.remove('hide');$('#lnick').value=myName||'';$('#setupTitle').textContent='Play vs computer';$('#setupNote').textContent='You play Red. The computer plays the other colours.';show('sSetup')});
+$('#goPass').addEventListener('click',()=>{localMode='pass';$('#lnick').classList.add('hide');$('#setupTitle').textContent='Pass and play';$('#setupNote').textContent='Everyone shares this device and takes turns tapping.';show('sSetup')});
+$('#localStart').addEventListener('click',()=>{const v=$('#lnick').value.trim().slice(0,16);if(v){myName=v;try{localStorage.setItem('ludo-name',v)}catch(e){}$('#nick').value=v}startLocal(localMode,localN)});
 function startLocal(m,n){
-  const cols=SEATS[n];lp={};cols.forEach(c=>lp[c]=m==='bot'?(c===0?{type:'human',name:'You'}:{type:'bot',name:'CPU'}):{type:'human',name:NAME[c]});
+  const cols=SEATS[n];lp={};cols.forEach(c=>lp[c]=m==='bot'?(c===0?{type:'human',name:myName||'Player'}:{type:'bot',name:'CPU'}):{type:'human',name:NAME[c]});
   mode='local';g=null;shownNote=-1;const s=newGame(cols);s.code='local';show('sGame');sizeBoard();commit(s);
 }
 
@@ -639,7 +653,7 @@ function roomLink(code){return location.origin+location.pathname+'#room-'+code}
 function renderRoom(){
   $('#roomCode').textContent=g.code;$('#roomLink').value=roomLink(g.code);
   $('#seatHead').textContent='Players '+g.players.length+'/'+g.seats;
-  let h=g.players.map((p,i)=>`<div class="item"><span class="dot" style="background:${HEX[SEATS[g.seats][i]]}"><svg viewBox="0 0 40 50"><use href="#pawn"/></svg></span><b>${esc(p.id===me?'You':(p.name||'Friend'))}</b><small>${p.id===g.host?'Host':'Ready'}</small></div>`).join('');
+  let h=g.players.map((p,i)=>`<div class="item"><span class="dot" style="background:${HEX[SEATS[g.seats][i]]}"><svg viewBox="0 0 40 50"><use href="#pawn"/></svg></span><b>${esc(p.name||'Friend')}</b><small>${p.id===g.host?'Host':'Ready'}</small></div>`).join('');
   for(let i=g.players.length;i<g.seats;i++)h+=`<div class="item" style="opacity:.55"><span class="dot" style="background:${HEX[SEATS[g.seats][i]]}"></span><b>Waiting for a friend…</b></div>`;
   $('#seatList').innerHTML=h;
   if(document.activeElement!==$('#roomNick'))$('#roomNick').value=myName;
@@ -705,6 +719,7 @@ addEventListener('appinstalled',()=>{installEvt=null;$('#installBtn').classList.
 $('#installBtn').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;$('#installBtn').classList.add('hide')});
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('#iosHint').classList.remove('hide');
 
+window.__ludo={get g(){return g},setState:s=>setState(s)};
 /* ---------- boot ---------- */
 function start(){
   const m=/^#room-([A-Za-z0-9]{4,6})$/.exec(location.hash||'');
