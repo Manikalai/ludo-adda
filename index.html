@@ -159,7 +159,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 .prow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.gbar{grid-area:bar}#rowT{grid-area:top}#rowB{grid-area:bot}.board{grid-area:board}
 .scr.game.land{column-gap:14px;row-gap:10px;grid-template-columns:var(--pw) var(--bw) var(--pw);grid-template-rows:auto 1fr;grid-template-areas:"bar board bot" "top board bot"}
 .game.land .prow{grid-auto-flow:row;grid-auto-rows:auto;align-content:space-between}
-.pl{container-type:inline-size}@container (max-width:150px){.pl .die{zoom:.8}.pl .pe{position:absolute;top:3px;right:3px;width:26px;height:26px;font-size:14px;z-index:2}.pl.right .pe{right:auto;left:3px}.pl .pn{padding-right:24px}.pl.right .pn{padding-right:0;padding-left:24px}.pl .pn b{font-size:14px}.pl .pn small{font-size:12px}}
+.pl{container-type:inline-size}@container (max-width:150px){.pl .die{zoom:.8}.pl .pe{position:absolute;top:3px;right:3px;width:26px;height:26px;font-size:14px;z-index:2}.pl.right .pe{right:auto;left:3px}.pl:has(.pe:not(.hide)) .pn{padding-right:24px}.pl.right:has(.pe:not(.hide)) .pn{padding-right:0;padding-left:24px}.pl .pn b{font-size:14px}.pl .pn small{font-size:12px}}
 .pl{container-type:inline-size}
 @container (max-width:200px){.pl .av{display:none}}
 @container (max-width:150px){.pl .pn b{font-size:15px}.pl .pn small{font-size:12px}}
@@ -180,7 +180,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 .sw .tile{width:44px;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
 .sw svg{width:30px;height:36px}
 #setMenu .auto{width:100%;justify-content:space-between;background:#eef2fb;color:#0b2f6b;font-size:16px;padding:0 12px}
-#setMenu .auto i{background:#c5cfe6}#setMenu p{margin:8px 2px 0;font-size:13px;color:#4a5a80}
+#setMenu .auto i{background:#c5cfe6}#setMenu .auto[aria-checked=true] i{background:#23a455}#setMenu .auto[aria-checked=true] span::after{content:' · On';color:#1d7a3a}#setMenu .auto[aria-checked=false] span::after{content:' · Off';color:#8a94ad}#setMenu .warn2{background:#fff3c4;color:#5a4300;border-radius:10px;padding:8px;font-weight:700}#setMenu p{margin:8px 2px 0;font-size:13px;color:#4a5a80}
 .pe{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.16);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .pe:active{transform:scale(.9)}
 #emoTray{position:fixed;z-index:950;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -259,7 +259,7 @@ body[data-dice=marble] .f{background:linear-gradient(145deg,#4a4a58,#1d1d26 60%,
 <div class="sty"><b>Theme</b><div class="sw" id="thPick"></div></div>
 <div class="sty"><b>Dice</b><div class="sw" id="dicePick"></div></div>
 <div class="sty"><b>Pawns</b><div class="sw" id="pawnPick"></div></div>
-<p>Styles change how the game looks on your phone only.</p></div>
+<p>Styles change how the game looks on your phone only.</p><p id="saveNote"></p></div>
 <canvas id="fw" aria-hidden="true"></canvas>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -269,7 +269,12 @@ body[data-dice=marble] .f{background:linear-gradient(145deg,#4a4a58,#1d1d26 60%,
 const $=s=>document.querySelector(s);
 /* settings live in browser storage, with a cookie copy in case one of them gets cleared */
 function storeGet(k){let v=null;try{v=localStorage.getItem(k)}catch(e){}if(v==null){const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));if(m){try{v=decodeURIComponent(m[1]);localStorage.setItem(k,v)}catch(e){}}}return v}
-function storeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}try{document.cookie=k+'='+encodeURIComponent(v)+';max-age=31536000;path=/;SameSite=Lax'}catch(e){}}
+function storeSet(k,v){try{localStorage.setItem(k,v)}catch(e){}try{document.cookie=k+'='+encodeURIComponent(v)+';max-age=31536000;path=/;SameSite=Lax'}catch(e){}idbSet(k,v)}
+/* a third copy in IndexedDB, which browsers clear less often */
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('ludo-pasanga',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function idbSet(k,v){idb().then(d=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k)}).catch(()=>{})}
+function idbAll(){return idb().then(d=>new Promise(res=>{const out={},t=d.transaction('kv','readonly'),st=t.objectStore('kv'),c=st.openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out[cur.key]=cur.value;cur.continue()}else res(out)};c.onerror=()=>res(out)})).catch(()=>({}))}
+try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -278,7 +283,7 @@ const rnd6=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- board geometry (colour order = turn order, clockwise) ---------- */
-const NAME=['Red','Green','Yellow','Blue','Purple','Orange'],HEX=['#e63946','#23a455','#f4b400','#1f7ae0','#8e44ad','#ff7a00'];
+const NAME=['Red','Green','Yellow','Blue','Purple','Black'],HEX=['#e63946','#23a455','#f4b400','#1f7ae0','#8e44ad','#26262e'];
 const OFF=[39,0,13,26];
 const TRACK=[];const P=(x,y)=>TRACK.push([x,y]);
 for(let x=1;x<=5;x++)P(x,6);for(let y=5;y>=0;y--)P(6,y);P(7,0);for(let y=0;y<=5;y++)P(8,y);
@@ -378,7 +383,7 @@ let u='';demo.forEach(([c,p,k])=>{const[x,y]=pos(c,p,k);u+=`<use href="#pawn" x=
 $('#demo').innerHTML=boardSVG(u,false);window.__ludoDemo=$('#demo').innerHTML}
 let gameKind='ludo';try{gameKind=storeGet('ludo-game')==='snl'?'snl':'ludo'}catch(e){}
 function snlDemo(){let u='';[[0,23],[1,47],[2,66],[3,89]].forEach(([c,n])=>{const[x,y]=snlXY(n).map(v=>v/1.5);u+=`<use href="#pawnb" x="${(x-.32).toFixed(2)}" y="${(y-.6).toFixed(2)}" width=".64" height=".8" color="${HEX[c]}"/>`});return snlSVG().replace('</svg>',u+'</svg>')}
-function setGameKind(k){gameKind=k;try{storeSet('ludo-game',k)}catch(e){}
+function setGameKind(k,save=true){gameKind=k;if(save)try{storeSet('ludo-game',k)}catch(e){}
   document.querySelectorAll('.gtabs [data-g]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.g===k)));
   $('#homeSub').textContent=k==='snl'?'Climb the ladders, dodge the snakes. First to 100 wins.':'Roll a six, race your four pawns home.';
   $('#demo').innerHTML=k==='snl'?snlDemo():window.__ludoDemo;
@@ -469,7 +474,7 @@ function botPick(s){const G=geoOf(s);
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=storeGet('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261211143041',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261211161057',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -526,8 +531,8 @@ const SFX={
   win(){if(BUF.home){const w=SFX._win;setTimeout(()=>w(),1450);return}SFX._win()},
   _win(){[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.28,{at:i*.14,type:'triangle',vol:.18}));[523,659,784,1047].forEach(f=>tone(f,1.4,{at:.85,type:'triangle',vol:.1}));for(let i=0;i<6;i++)noise(.5,{at:.8+i*.18,freq:1200+i*300,q:.4,vol:.35});for(let i=0;i<14;i++)tone(2000+Math.random()*2500,.1,{at:.9+i*.08,vol:.06})}
 };
-function setMute(m){muted=m;try{storeSet('ludo-mute',m?'1':'0')}catch(e){}const b=$('#muteBtn');b.setAttribute('aria-checked',String(!m));b.setAttribute('aria-label',m?'Sound off':'Sound on')}
-$('#muteBtn').addEventListener('click',()=>{setMute(!muted);if(!muted)SFX.turn()});setMute(muted);
+function setMute(m,save=true){muted=m;if(save)try{storeSet('ludo-mute',m?'1':'0')}catch(e){}const b=$('#muteBtn');b.setAttribute('aria-checked',String(!m));b.setAttribute('aria-label',m?'Sound off':'Sound on')}
+$('#muteBtn').addEventListener('click',()=>{setMute(!muted);if(!muted)SFX.turn()});setMute(muted,false);
 
 /* ---------- state + app ---------- */
 let g=null,mode=null,lp=null,busy=false,autoT=null,botT=null,changedAt=Date.now(),queue=Promise.resolve();
@@ -786,7 +791,7 @@ const THEMES=[['classic','Classic','linear-gradient(135deg,#1757b4,#071d45)'],['
 const DICE=[['classic','Classic','linear-gradient(145deg,#fff,#e9edf5)'],['gold','Golden','linear-gradient(145deg,#fff3b0,#f0c419 45%,#b8860b)'],['ruby','Ruby','linear-gradient(145deg,#ff7a8a,#d61f3c 50%,#8c0b22)'],['marble','Marble','linear-gradient(145deg,#4a4a58,#0d0d12)']];
 const PAWNS=[['classic','Classic'],['gem','Gems'],['animal','Animals']];
 let look={th:'classic',dice:'classic',pawn:'classic'};try{Object.assign(look,JSON.parse(storeGet('ludo-look')||'{}'))}catch(e){}
-const pawnHref=c=>look.pawn==='gem'?'#gem':look.pawn==='animal'?'#ani'+c:'#pawnb';
+const pawnHref=c=>look.pawn==='gem'?'#gem':look.pawn==='animal'?'#ani'+(c%4):'#pawnb';
 function applyLook(){
   document.body.dataset.th=look.th;document.body.dataset.dice=look.dice;
   TK.forEach((a,c)=>a.forEach(b=>b.querySelector('use').setAttribute('href',pawnHref(c))));
@@ -831,9 +836,9 @@ let autoRoll=false;try{autoRoll=storeGet('ludo-autoroll')==='1'}catch(e){}
 function closeSet(){$('#setMenu').classList.add('hide');$('#setBtn').setAttribute('aria-expanded','false')}
 $('#goStyle').addEventListener('click',e=>{e.stopPropagation();const m=$('#setMenu');m.classList.remove('hide');m.style.top=Math.max(12,(innerHeight-m.offsetHeight)/2)+'px';m.style.left=Math.max(8,(innerWidth-m.offsetWidth)/2)+'px'});
 $('#setBtn').addEventListener('click',e=>{e.stopPropagation();const m=$('#setMenu');if(!m.classList.contains('hide'))return closeSet();m.classList.remove('hide');const r=$('#setBtn').getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.right-m.offsetWidth))+'px';$('#setBtn').setAttribute('aria-expanded','true')});
-function setAuto(v){autoRoll=v;try{storeSet('ludo-autoroll',v?'1':'0')}catch(e){}$('#autoBtn').setAttribute('aria-checked',String(v));$('#setBtn').classList.toggle('on',v);if(g)schedule()}
+function setAuto(v,save=true){autoRoll=v;if(save)try{storeSet('ludo-autoroll',v?'1':'0')}catch(e){}$('#autoBtn').setAttribute('aria-checked',String(v));$('#setBtn').classList.toggle('on',v);if(g)schedule()}
 $('#autoBtn').addEventListener('click',()=>{setAuto(!autoRoll);toast(autoRoll?'Auto roll on: your die rolls by itself':'Auto roll off: tap the die to roll')});
-setAuto(autoRoll);
+setAuto(autoRoll,false);
 function schedule(){
   clearTimeout(autoT);clearTimeout(botT);
   if(!g||g.status!=='playing'||busy||g.phase==='toss')return;
@@ -906,7 +911,7 @@ chipGroup($('#cPawns'),n=>createPawns=n);
 chipGroup($('#cTeam'),n=>{createTeam=n;if(n){createN=4;pressN('createN',4)}});
 let client=null,roomCode=null,joinTimer=null,joinTries=0,gotRoom=false;
 try{me=storeGet('ludo-id')}catch(e){}
-if(!me){me='p'+Math.random().toString(36).slice(2,10);try{storeSet('ludo-id',me)}catch(e){}}
+let freshId=false;if(!me){me='p'+Math.random().toString(36).slice(2,10);freshId=true;try{localStorage.setItem('ludo-id',me)}catch(e){}}
 let myName='';try{myName=storeGet('ludo-name')||''}catch(e){}
 $('#nick').value=myName;
 function getName(){const v=$('#nick').value.trim().slice(0,16);if(v){myName=v;try{storeSet('ludo-name',v)}catch(e){}}return myName||'Player'}
@@ -1051,7 +1056,19 @@ $('#installBtn').addEventListener('click',async()=>{if(!installEvt)return;instal
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('#iosHint').classList.remove('hide');
 
 window.__ludo={get g(){return g},setState:s=>setState(s)};
-setGameKind(gameKind);
+/* if browser storage was wiped but the database copy survived, bring the settings back */
+idbAll().then(all=>{let changed=false;for(const k of ['ludo-mute','ludo-autoroll','ludo-look','ludo-name','ludo-game','ludo-id']){
+    let have=null;try{have=localStorage.getItem(k)}catch(e){}if(k==='ludo-id'&&freshId){if(all[k]&&!roomCode){me=all[k];storeSet(k,me)}else storeSet(k,me);continue}
+    if(have==null&&all[k]!=null){changed=true;storeSet(k,all[k])}else if(have!=null&&all[k]==null)idbSet(k,have)}
+  if(changed){muted=storeGet('ludo-mute')==='1';setMute(muted,false);setAuto(storeGet('ludo-autoroll')==='1',false);try{Object.assign(look,JSON.parse(storeGet('ludo-look')||'{}'))}catch(e){}applyLook();myName=storeGet('ludo-name')||myName;$('#nick').value=myName;const gk=storeGet('ludo-game');if(gk&&gk!==gameKind)setGameKind(gk,false)}
+});
+/* tell the player whether this browser keeps settings */
+(function(){let ok=false;try{localStorage.setItem('ludo-t','1');ok=localStorage.getItem('ludo-t')==='1';localStorage.removeItem('ludo-t')}catch(e){}
+  const inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Snapchat|Telegram|; wv\)/i.test(navigator.userAgent);const p=$('#saveNote');
+  if(!ok){p.textContent='⚠️ This browser is blocking storage (private mode?), so settings reset each time. Open the link in Chrome or Safari.';p.classList.add('warn2')}
+  else if(inApp){p.textContent='⚠️ You opened this inside another app. Its browser may forget settings. Open in Chrome or Safari, or install the app.';p.classList.add('warn2')}
+  else p.textContent='✓ Settings are saved on this phone.'})();
+setGameKind(gameKind,false);
 /* ---------- boot ---------- */
 function start(){
   const m=/^#room-([A-Za-z0-9]{4,6})$/.exec(location.hash||'');
