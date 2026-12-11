@@ -142,9 +142,14 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 .auto{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px 0 8px;border-radius:12px;border:0;background:var(--card);color:#fff;font-weight:800;font-size:14px;white-space:nowrap}
 .auto i{width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.25);position:relative;transition:background .2s}.auto i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
 .auto[aria-checked=true] i{background:#23a455}.auto[aria-checked=true] i::after{transform:translateX(14px)}
-.game.land .gbar .t{display:none}.game.land .auto span{display:none}.game.land .auto{padding:0 8px}
+.game.land .gbar .t{display:none}
 .emo{font-size:22px;line-height:1}
-@media (max-width:440px){.auto span{font-size:0}.auto span::after{content:'Auto';font-size:14px}}
+.gear{position:relative}.gear.on::after{content:'';position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#23a455;box-shadow:0 0 0 2px #0b2f6b}
+#setMenu{position:fixed;z-index:950;width:min(280px,calc(100vw - 24px));padding:12px;border-radius:18px;background:#fff;color:#0b2f6b;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#setMenu .auto{width:100%;justify-content:space-between;background:#eef2fb;color:#0b2f6b;font-size:16px;padding:0 12px}
+#setMenu .auto i{background:#c5cfe6}#setMenu p{margin:8px 2px 0;font-size:13px;color:#4a5a80}
+.pe{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.16);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.pe:active{transform:scale(.9)}
 #emoTray{position:fixed;z-index:950;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #emoTray button{width:52px;height:52px;border:0;border-radius:14px;background:#eef2fb;font-size:30px;line-height:1;cursor:pointer}
 #emoTray button:active{transform:scale(.9)}
@@ -195,7 +200,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 #tossList .item{transition:background .08s,transform .08s;border:2px solid transparent}#tossList .item.hot{background:#fff;color:#0b2f6b;transform:scale(1.04)}#tossList .item.win{background:#ffd84d;color:#3a2a00;border-color:#fff;transform:scale(1.06)}#tossList .item.win small,#tossList .item.hot small{color:#5a4300}
 </style>
 <section id="sGame" class="scr game hide">
-  <div class="gbar"><button class="back" id="gameMenu" aria-label="Back to menu">‹</button><span class="t" id="gInfo"></span><button class="back emo" id="emoBtn" aria-label="Send a reaction" aria-expanded="false">😊</button><button class="auto" id="autoBtn" role="switch" aria-checked="false" aria-label="Auto roll"><i></i><span>Auto roll</span></button><button class="back" id="muteBtn" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
+  <div class="gbar"><button class="back" id="gameMenu" aria-label="Back to menu">‹</button><span class="t" id="gInfo"></span><button class="back gear" id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="back" id="muteBtn" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
   <div class="prow"><div class="pl" id="p1"></div><div class="pl right" id="p2"></div></div>
   <div class="board" id="board"></div>
   <div class="prow"><div class="pl" id="p0"></div><div class="pl right" id="p3"></div></div>
@@ -204,6 +209,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 <div class="over hide" id="over"><div class="panel"><h2 id="overTitle">Game over</h2><div class="rank" id="rank"></div><button class="btn" id="again">Play again</button><button class="btn alt" id="overMenu">Menu</button></div></div>
 <div class="over hide" id="confirm"><div class="panel"><h2>Leave this game?</h2><p class="small" style="margin:0 auto" id="confirmTxt">Your progress in this game will be lost.</p><button class="btn" id="cfYes">Leave</button><button class="btn alt" id="cfNo">Keep playing</button></div></div>
 <div id="emoTray" class="hide" role="menu" aria-label="Reactions"></div>
+<div id="setMenu" class="hide" role="dialog" aria-label="Settings"><button class="auto" id="autoBtn" role="switch" aria-checked="false"><span>Auto roll</span><i></i></button><p>Your die rolls by itself on your turn. You still pick the pawn when there is a choice.</p></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -310,7 +316,7 @@ function botPick(s){
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=localStorage.getItem('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261209091029',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261211093715',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -393,7 +399,7 @@ addEventListener('resize',onRs);addEventListener('orientationchange',()=>setTime
 const boardEl=$('#board');boardEl.innerHTML=boardSVG();
 const TK=[0,1,2,3].map(c=>[0,1,2,3].map(k=>{const b=document.createElement('button');b.className='tk';b.style.setProperty('--pc',HEX[c]);b.dataset.c=c;b.dataset.k=k;b.setAttribute('aria-label',NAME[c]+' pawn '+(k+1));b.innerHTML='<span class="sh"></span><span class="pw"><svg viewBox="0 0 40 50"><use href="#pawnb"/></svg></span>';boardEl.appendChild(b);return b}));
 const FACES={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-[0,1,2,3].forEach(c=>{const el=$('#p'+c);el.style.setProperty('--pc',HEX[c]);el.innerHTML=`<button class="die" id="d${c}" aria-label="Roll die"><div class="cube">${[1,2,3,4,5,6].map(v=>`<div class="f f${v}">${[0,1,2,3,4,5,6,7,8].map(i=>`<span${FACES[v].includes(i)?' class="on"':''}></span>`).join('')}</div>`).join('')}</div></button><div class="av"><svg viewBox="0 0 40 50"><use href="#pawn"/></svg></div><div class="pn"><b id="n${c}"></b><small id="s${c}"></small></div><div class="timer" id="t${c}"></div>`;$('#d'+c).addEventListener('click',()=>rollClick(c))});
+[0,1,2,3].forEach(c=>{const el=$('#p'+c);el.style.setProperty('--pc',HEX[c]);el.innerHTML=`<button class="die" id="d${c}" aria-label="Roll die"><div class="cube">${[1,2,3,4,5,6].map(v=>`<div class="f f${v}">${[0,1,2,3,4,5,6,7,8].map(i=>`<span${FACES[v].includes(i)?' class="on"':''}></span>`).join('')}</div>`).join('')}</div></button><div class="av"><svg viewBox="0 0 40 50"><use href="#pawn"/></svg></div><div class="pn"><b id="n${c}"></b><small id="s${c}"></small></div><button class="pe hide" id="pe${c}" aria-label="Send a reaction" aria-expanded="false">😊</button><div class="timer" id="t${c}"></div>`;$('#d'+c).addEventListener('click',()=>rollClick(c));$('#pe'+c).addEventListener('click',e=>{e.stopPropagation();openTray(c)})});
 const ROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]},spinning=[0,0,0,0];
 const cubeT=(y,x,ry,z)=>`translateY(${y}px) rotateX(${x}deg) rotateY(${ry}deg) rotateZ(${z}deg)`;
 function face(c,v){if(spinning[c])return;const[x,y]=ROT[v||1];$('#d'+c+' .cube').style.transform=cubeT(0,x,y,0)}
@@ -457,6 +463,7 @@ function renderPanels(){
   for(let c=0;c<4;c++){
     const el=$('#p'+c),on=g&&g.cols.includes(c);el.classList.toggle('off',!on);if(!on)continue;
     $('#n'+c).textContent=nameOf(c);
+    $('#pe'+c).classList.toggle('hide',!sendsFor(c));
     const place=g.win.indexOf(c);const home=g.tok[c].filter(p=>p===56).length;
     let st=g.team?(allHome(g,c)?'All home':home+'/'+g.tok[c].length+' home'):place>=0?['1st','2nd','3rd','4th'][place]+' place':home+'/'+g.tok[c].length+' home';
     if(g.status==='playing'&&g.phase==='toss')st='Waiting for the toss';
@@ -517,18 +524,35 @@ TK.forEach((a,c)=>a.forEach((b,k)=>b.addEventListener('click',()=>moveClick(c,k)
 const EMOS=['😂','😎','😡','😭','😱','👏','🔥','🙏'];
 let lastEmo=0;
 $('#emoTray').innerHTML=EMOS.map(e=>`<button role="menuitem" data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('');
-function closeTray(){$('#emoTray').classList.add('hide');$('#emoBtn').setAttribute('aria-expanded','false')}
-$('#emoBtn').addEventListener('click',e=>{e.stopPropagation();const t=$('#emoTray');if(!t.classList.contains('hide'))return closeTray();
-  t.classList.remove('hide');const r=$('#emoBtn').getBoundingClientRect(),tw=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))+'px';t.style.top=(r.bottom+8)+'px';$('#emoBtn').setAttribute('aria-expanded','true')});
-document.addEventListener('click',e=>{if(!e.target.closest('#emoTray'))closeTray()});
+/* which boxes this device can react for: your own online; every human on this phone offline */
+function sendsFor(c){if(!g||!g.cols.includes(c))return false;if(mode==='online')return g.players?.find(p=>p.c===c)?.id===me;return mode==='local'&&lp?.[c]?.type==='human'}
+let trayC=0;
+function closeTray(){$('#emoTray').classList.add('hide');document.querySelectorAll('.pe').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function openTray(c){
+  const t=$('#emoTray');if(!t.classList.contains('hide')&&trayC===c)return closeTray();
+  trayC=c;t.classList.remove('hide');const btn=$('#pe'+c),r=btn.getBoundingClientRect(),tw=t.offsetWidth,th=t.offsetHeight;
+  t.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))+'px';
+  t.style.top=(r.top>innerHeight/2?Math.max(8,r.top-th-8):r.bottom+8)+'px';btn.setAttribute('aria-expanded','true');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#emoTray'))closeTray();if(!e.target.closest('#setMenu,#setBtn'))closeSet()});
 $('#emoTray').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;closeTray();
-  if(Date.now()-lastEmo<1200)return;lastEmo=Date.now();const c=myColour();showEmo(c,b.dataset.e);
+  if(Date.now()-lastEmo<1200)return;lastEmo=Date.now();const c=trayC;showEmo(c,b.dataset.e);
   if(mode==='online'&&roomCode&&client)client.publish(TOP(roomCode)+'/emo',JSON.stringify({id:me,e:b.dataset.e}),{qos:0})});
 function showEmo(c,e){
   if(!EMOS.includes(e)||!g||!g.cols.includes(c))return;
   const r=$('#p'+c).getBoundingClientRect();const d=document.createElement('div');d.className='bub';d.textContent=e;d.dataset.n=nameOf(c);
   d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+6)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2700);
-  tone(880,.08,{type:'triangle',vol:.1});tone(1320,.1,{at:.06,type:'triangle',vol:.08});
+  emoSound(e);
+}
+function emoSound(e){
+  if(e==='😂'){[0,.16,.32,.48].forEach((t,i)=>{tone(520-i*25,.12,{at:t,to:430-i*25,type:'sawtooth',vol:.06});noise(.1,{at:t,freq:1600,q:2,vol:.12})})}
+  else if(e==='😎'){noise(.04,{freq:2600,q:6,vol:.6});tone(300,.45,{at:.08,to:180,type:'triangle',vol:.14});tone(450,.45,{at:.08,to:270,type:'sine',vol:.08})}
+  else if(e==='😡'){tone(110,.6,{to:85,type:'sawtooth',vol:.12});tone(116,.6,{to:90,type:'square',vol:.05});noise(.55,{freq:300,q:.7,vol:.35})}
+  else if(e==='😭'){[0,.45].forEach(t=>tone(760,.42,{at:t,to:420,type:'triangle',vol:.12}));noise(.15,{at:.38,freq:1800,q:1,vol:.1})}
+  else if(e==='😱'){tone(600,.7,{to:1500,type:'sawtooth',vol:.07});tone(610,.7,{to:1520,type:'triangle',vol:.08})}
+  else if(e==='👏'){for(let i=0;i<6;i++)noise(.05,{at:i*.11+Math.random()*.02,freq:1800+Math.random()*900,q:1.2,vol:.75})}
+  else if(e==='🔥'){noise(.6,{freq:500,q:.5,vol:.45});noise(.5,{at:.08,freq:2500,q:.8,vol:.2});tone(180,.5,{to:520,type:'sine',vol:.06})}
+  else if(e==='🙏'){[1047,1568].forEach((f,i)=>tone(f,1.1,{at:i*.02,type:'sine',vol:.09}));tone(2093,.6,{type:'sine',vol:.03})}
 }
 /* the computer reacts to captures in vs computer games */
 function botReact(mv){
@@ -565,7 +589,9 @@ async function doTossClick(){
 $('#tossBtn').addEventListener('click',doTossClick);
 /* auto roll: rolls your die for you on your turn; you still pick the pawn when there is a choice */
 let autoRoll=false;try{autoRoll=localStorage.getItem('ludo-autoroll')==='1'}catch(e){}
-function setAuto(v){autoRoll=v;try{localStorage.setItem('ludo-autoroll',v?'1':'0')}catch(e){}$('#autoBtn').setAttribute('aria-checked',String(v));if(g)schedule()}
+function closeSet(){$('#setMenu').classList.add('hide');$('#setBtn').setAttribute('aria-expanded','false')}
+$('#setBtn').addEventListener('click',e=>{e.stopPropagation();const m=$('#setMenu');if(!m.classList.contains('hide'))return closeSet();m.classList.remove('hide');const r=$('#setBtn').getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.right-m.offsetWidth))+'px';$('#setBtn').setAttribute('aria-expanded','true')});
+function setAuto(v){autoRoll=v;try{localStorage.setItem('ludo-autoroll',v?'1':'0')}catch(e){}$('#autoBtn').setAttribute('aria-checked',String(v));$('#setBtn').classList.toggle('on',v);if(g)schedule()}
 $('#autoBtn').addEventListener('click',()=>{setAuto(!autoRoll);toast(autoRoll?'Auto roll on: your die rolls by itself':'Auto roll off: tap the die to roll')});
 setAuto(autoRoll);
 function schedule(){
