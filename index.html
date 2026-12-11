@@ -146,6 +146,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 .emo{font-size:22px;line-height:1}
 .gear{position:relative}.gear.on::after{content:'';position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#23a455;box-shadow:0 0 0 2px #0b2f6b}
 #setMenu{position:fixed;z-index:950;width:min(280px,calc(100vw - 24px));padding:12px;border-radius:18px;background:#fff;color:#0b2f6b;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#setMenu{display:grid;gap:8px}#setMenu.hide{display:none}
 #setMenu .auto{width:100%;justify-content:space-between;background:#eef2fb;color:#0b2f6b;font-size:16px;padding:0 12px}
 #setMenu .auto i{background:#c5cfe6}#setMenu p{margin:8px 2px 0;font-size:13px;color:#4a5a80}
 .pe{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.16);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer}
@@ -200,7 +201,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 #tossList .item{transition:background .08s,transform .08s;border:2px solid transparent}#tossList .item.hot{background:#fff;color:#0b2f6b;transform:scale(1.04)}#tossList .item.win{background:#ffd84d;color:#3a2a00;border-color:#fff;transform:scale(1.06)}#tossList .item.win small,#tossList .item.hot small{color:#5a4300}
 </style>
 <section id="sGame" class="scr game hide">
-  <div class="gbar"><button class="back" id="gameMenu" aria-label="Back to menu">‹</button><span class="t" id="gInfo"></span><button class="back gear" id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="back" id="muteBtn" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
+  <div class="gbar"><button class="back" id="gameMenu" aria-label="Back to menu">‹</button><span class="t" id="gInfo"></span><button class="back gear" id="setBtn" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   <div class="prow"><div class="pl" id="p1"></div><div class="pl right" id="p2"></div></div>
   <div class="board" id="board"></div>
   <div class="prow"><div class="pl" id="p0"></div><div class="pl right" id="p3"></div></div>
@@ -209,7 +210,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 <div class="over hide" id="over"><div class="panel"><h2 id="overTitle">Game over</h2><div class="rank" id="rank"></div><button class="btn" id="again">Play again</button><button class="btn alt" id="overMenu">Menu</button></div></div>
 <div class="over hide" id="confirm"><div class="panel"><h2>Leave this game?</h2><p class="small" style="margin:0 auto" id="confirmTxt">Your progress in this game will be lost.</p><button class="btn" id="cfYes">Leave</button><button class="btn alt" id="cfNo">Keep playing</button></div></div>
 <div id="emoTray" class="hide" role="menu" aria-label="Reactions"></div>
-<div id="setMenu" class="hide" role="dialog" aria-label="Settings"><button class="auto" id="autoBtn" role="switch" aria-checked="false"><span>Auto roll</span><i></i></button><p>Your die rolls by itself on your turn. You still pick the pawn when there is a choice.</p></div>
+<div id="setMenu" class="hide" role="dialog" aria-label="Settings"><button class="auto" id="muteBtn" role="switch" aria-checked="true"><span>Sound</span><i></i></button><button class="auto" id="autoBtn" role="switch" aria-checked="false"><span>Auto roll</span><i></i></button><p>Auto roll: your die rolls by itself on your turn. You still pick the pawn when there is a choice.</p></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -316,7 +317,7 @@ function botPick(s){
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=localStorage.getItem('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261211093715',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261211101914',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -373,8 +374,8 @@ const SFX={
   win(){if(BUF.home){const w=SFX._win;setTimeout(()=>w(),1450);return}SFX._win()},
   _win(){[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.28,{at:i*.14,type:'triangle',vol:.18}));[523,659,784,1047].forEach(f=>tone(f,1.4,{at:.85,type:'triangle',vol:.1}));for(let i=0;i<6;i++)noise(.5,{at:.8+i*.18,freq:1200+i*300,q:.4,vol:.35});for(let i=0;i<14;i++)tone(2000+Math.random()*2500,.1,{at:.9+i*.08,vol:.06})}
 };
-function setMute(m){muted=m;try{localStorage.setItem('ludo-mute',m?'1':'0')}catch(e){}const b=$('#muteBtn');b.setAttribute('aria-pressed',m);b.setAttribute('aria-label',m?'Turn sound on':'Turn sound off');b.querySelector('.w').style.display=m?'none':'';b.querySelector('.x').style.display=m?'':'none';if(!m)SFX.turn()}
-$('#muteBtn').addEventListener('click',()=>setMute(!muted));setMute(muted);
+function setMute(m){muted=m;try{localStorage.setItem('ludo-mute',m?'1':'0')}catch(e){}const b=$('#muteBtn');b.setAttribute('aria-checked',String(!m));b.setAttribute('aria-label',m?'Sound off':'Sound on')}
+$('#muteBtn').addEventListener('click',()=>{setMute(!muted);if(!muted)SFX.turn()});setMute(muted);
 
 /* ---------- state + app ---------- */
 let g=null,mode=null,lp=null,busy=false,autoT=null,botT=null,changedAt=Date.now(),queue=Promise.resolve();
@@ -745,7 +746,7 @@ function renderRoom(){
   $('#seatList').innerHTML=h;
   if(document.activeElement!==$('#roomNick'))$('#roomNick').value=myName;
   const host=g.host===me;$('#startBtn').classList.toggle('hide',!host);$('#waitHost').classList.toggle('hide',host);
-  const need=g.team?4:2;$('#startBtn').disabled=g.players.length<need;$('#startBtn').textContent=g.players.length<need?(g.team?'Teams need 4 players':'Need at least 2 players'):'Start game';
+  const np=g.players.length;$('#startBtn').disabled=np<2;$('#startBtn').textContent=np<2?'Need at least 2 players':(g.team&&np<4?'Start with '+np+' (no teams: teams need 4)':np<g.seats?'Start with '+np+' players':'Start game');
   $('#shareBtn').classList.toggle('hide',!navigator.share);
 }
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){const i=$('#roomLink');i.focus();i.select();toast('Press copy on your keyboard')}}
@@ -759,7 +760,7 @@ $('#roomNick').addEventListener('change',()=>{
 });
 $('#shareBtn').addEventListener('click',()=>{navigator.share({title:'Ludo Pasanga',text:'Join my Ludo game! Room '+g.code,url:roomLink(g.code)}).catch(()=>{})});
 $('#startBtn').addEventListener('click',()=>{
-  if(!g||g.host!==me||g.players.length<(g.team?4:2))return;
+  if(!g||g.host!==me||g.players.length<2)return;
   const n=g.players.length,cols=SEATS[n];const players=g.players.map((p,i)=>({id:p.id,name:p.name,c:cols[i]}));
   const ng=Object.assign({v:1,code:g.code,host:g.host,seats:g.seats,created:g.created},newGame(cols,{pawns:g.pawns,team:g.team&&n===4}),{players});
   const base=g.seq||0;g={seq:base};show('sGame');sizeBoard();commit(ng);
