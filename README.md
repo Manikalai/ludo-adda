@@ -1,6 +1,6 @@
 # Ludo Pasanga
 
-Online Ludo you can play with friends by sharing a link. No accounts needed.
+Online Ludo and Snakes & Ladders you can play with friends by sharing a link. No accounts needed.
 
 **Play:** https://manikalai.github.io/ludo-adda/
 
