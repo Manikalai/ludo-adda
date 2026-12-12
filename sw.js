@@ -1,5 +1,5 @@
 /* Ludo Pasanga service worker: works offline, always fetches the newest page when online */
-const VERSION='20261211163105';
+const VERSION='20261212063747';
 const CACHE='ludo-pasanga-'+VERSION;
 const SHELL=['./','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
