@@ -557,7 +557,7 @@ function botPick(s){const G=geoOf(s);
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=storeGet('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261212065249',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261212071025',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -1232,7 +1232,7 @@ function bsAnswer(p){
   if(ship){hits.add(p.x+','+p.y);const cells=bsCells(ship);res.r=cells.every(([x,y])=>hits.has(x+','+y))?'s':'h';if(res.r==='s')res.ship=cells}
   const ng=clone(g);ng.shots[p.by].push(res);ng.pending=null;
   const allSunk=bs.ships.every(sh=>bsCells(sh).every(([x,y])=>hits.has(x+','+y)));
-  if(allSunk){ng.status='done';ng.winner=p.by}else ng.turn=1-p.by;
+  if(allSunk){ng.status='done';ng.winner=p.by}else ng.turn=res.r==='m'?1-p.by:p.by;
   if(bsLocal()&&res.r==='s'&&Math.random()<.7)setTimeout(()=>showEmo(1,['😂','😎','🔥'][Math.floor(Math.random()*3)]),1200);
   bsCommit(ng);
 }
@@ -1280,7 +1280,7 @@ function bsRender(){
   if(g.pending){const p=g.pending,onEnemy=p.by===mi;const host=onEnemy?grid:$('#bsMini');if(!host.querySelector('.bomb.wait')){const b=bsFx(host,p.x,p.y,'bomb wait')}}
   $('#bsFire').disabled=!(myTurn&&bs.sel);$('#bsZoom').classList.toggle('hide',n<15);$('#bsZoom').textContent=bs.zoom?'🔍 Zoom out':'🔍 Zoom in';
   const opp=bsName(1-mi);
-  $('#bsMsg').textContent=g.status==='done'?(g.winner===mi?'You sank every ship!':opp+' sank all your ships.'):g.pending?(g.pending.by===mi?'Bomb away…':'Incoming!'):myTurn?(bs.sel?'Tap Fire! to drop the bomb':'Your turn: pick a square in '+opp+"'s waters"):opp+' is aiming…';
+  $('#bsMsg').textContent=g.status==='done'?(g.winner===mi?'You sank every ship!':opp+' sank all your ships.'):g.pending?(g.pending.by===mi?'Bomb away…':'Incoming!'):myTurn?(bs.sel?'Tap Fire! to drop the bomb':((g.shots[mi]||[]).slice(-1)[0]?.r&&(g.shots[mi]||[]).slice(-1)[0].r!=='m'?'Hit! Fire again: ':'Your turn: ')+'pick a square in '+opp+"'s waters"):opp+' is aiming…';
 }
 function bsShowEnd(prev){
   const mi=bsMe(),win=g.winner===mi;if(!prev||prev.status!=='done'){if(win){SFX.win();fireworks()}else tone(300,.8,{to:120,type:'triangle',vol:.12})}
@@ -1372,7 +1372,7 @@ function cpuAnswer(p){
   const res={x:p.x,y:p.y,r:'m'};
   if(ship){hits.add(p.x+','+p.y);const cells=bsCells(ship);res.r=cells.every(([x,y])=>hits.has(x+','+y))?'s':'h';if(res.r==='s')res.ship=cells}
   const ng=clone(g);ng.shots[p.by].push(res);ng.pending=null;
-  if(bs.cpuShips.every(sh=>bsCells(sh).every(([x,y])=>hits.has(x+','+y)))){ng.status='done';ng.winner=p.by}else ng.turn=1-p.by;
+  if(bs.cpuShips.every(sh=>bsCells(sh).every(([x,y])=>hits.has(x+','+y)))){ng.status='done';ng.winner=p.by}else ng.turn=res.r==='m'?1-p.by:p.by;
   if(res.r==='s'&&Math.random()<.7)setTimeout(()=>showEmo(1,['😭','😱','😡'][Math.floor(Math.random()*3)]),1200);
   bsCommit(ng);
 }
