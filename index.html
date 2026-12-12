@@ -328,7 +328,7 @@ body[data-dice=marble] .f{background:linear-gradient(145deg,#4a4a58,#1d1d26 60%,
     </div>
     <div id="bsFight" class="bsFight hide">
       <div class="bsMiniBox"><div class="bsGrid bsMini dis" id="bsMini"></div><small>Your fleet</small></div>
-      <div class="bsCtl" style="flex-direction:column;width:auto"><button class="btn fireBtn" id="bsFire" disabled>Fire!</button><button class="btn alt" id="bsZoom">🔍 Zoom</button></div>
+      <div class="bsCtl" style="flex-direction:column;width:auto"><button class="btn fireBtn hide" id="bsFire" disabled>Fire!</button><button class="btn alt" id="bsZoom">🔍 Zoom</button></div>
     </div>
   </div>
 </section>
@@ -605,7 +605,7 @@ function botPick(s){const G=geoOf(s);
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=storeGet('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261212072934',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261212090145',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -1337,7 +1337,7 @@ function bsRender(){
   if(g.pending){const p=g.pending,onEnemy=p.by===mi;const host=onEnemy?grid:$('#bsMini');if(!host.querySelector('.bomb.wait')){const b=bsFx(host,p.x,p.y,'bomb wait')}}
   $('#bsFire').disabled=!(myTurn&&bs.sel);$('#bsZoom').classList.toggle('hide',n<15);$('#bsZoom').textContent=bs.zoom?'🔍 Zoom out':'🔍 Zoom in';
   const opp=bsName(1-mi);
-  $('#bsMsg').textContent=g.status==='done'?(g.winner===mi?'You sank every ship!':opp+' sank all your ships.'):g.pending?(g.pending.by===mi?'Bomb away…':'Incoming!'):myTurn?(bs.sel?'Tap Fire! to drop the bomb':((g.shots[mi]||[]).slice(-1)[0]?.r&&(g.shots[mi]||[]).slice(-1)[0].r!=='m'?'Hit! Fire again: ':'Your turn: ')+'pick a square in '+opp+"'s waters"):opp+' is aiming…';
+  $('#bsMsg').textContent=g.status==='done'?(g.winner===mi?'You sank every ship!':opp+' sank all your ships.'):g.pending?(g.pending.by===mi?'Bomb away…':'Incoming!'):myTurn?(bs.sel?'Bomb away…':((g.shots[mi]||[]).slice(-1)[0]?.r&&(g.shots[mi]||[]).slice(-1)[0].r!=='m'?'Hit! Fire again: ':'Your turn: ')+'tap a square in '+opp+"'s waters to fire"):opp+' is aiming…';
 }
 function bsShowEnd(prev){
   const mi=bsMe(),win=g.winner===mi;if(!prev||prev.status!=='done'){if(win){SFX.win();fireworks()}else tone(300,.8,{to:120,type:'triangle',vol:.12})}
@@ -1361,12 +1361,13 @@ $('#bsGrid').addEventListener('click',e=>{
   }
   if(g.status!=='playing'||g.turn!==mi||g.pending)return;
   if(bsShotMap(mi).has(x+','+y))return;
-  bs.sel=[x,y];tone(900,.04,{type:'triangle',vol:.06});bsRender();
+  bs.sel=[x,y];bsFireNow();
 });
-$('#bsFire').addEventListener('click',()=>{
+function bsFireNow(){
   const mi=bsMe();if(!g||!bs.sel||g.status!=='playing'||g.turn!==mi||g.pending)return;
   const ng=clone(g);ng.pending={by:mi,x:bs.sel[0],y:bs.sel[1]};bs.sel=null;bsCommit(ng);
-});
+}
+$('#bsFire').addEventListener('click',bsFireNow);
 $('#bsZoom').addEventListener('click',()=>{bs.zoom=!bs.zoom;bsRender();if(bs.zoom&&bs.sel){const w=$('#bsWrap'),n=g.grid,gs=w.clientWidth*2;w.scrollLeft=bs.sel[0]/n*gs-w.clientWidth/2;w.scrollTop=bs.sel[1]/n*gs-w.clientWidth/2}});
 $('#bsRot').addEventListener('click',()=>{bs.dir=bs.dir==='h'?'v':'h';bsRender()});
 $('#bsRand').addEventListener('click',()=>{const r=bsRandom(g.grid,bsFleet());if(r){bs.ships=r;bs.cur=r.length;bsRender()}});
