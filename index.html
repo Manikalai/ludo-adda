@@ -346,10 +346,11 @@ body[data-dice=marble] .f{background:linear-gradient(145deg,#4a4a58,#1d1d26 60%,
 #tbBoard svg{display:block;width:100%;height:100%}
 #tbCtl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:0}
 #tbCtl:empty{display:none}
+.tbPl.many{grid-auto-flow:row;grid-template-columns:1fr 1fr}.tbPl.many .tbp{padding:6px 8px}
 .gpick .soon{opacity:.5;position:relative}.gpick .soon::after{content:'Soon';position:absolute;top:5px;right:6px;font:800 10px/1 sans-serif;background:#ffd84d;color:#222;padding:3px 5px;border-radius:6px}
 @media (orientation:landscape) and (max-height:620px){
  #sTB{grid-template-columns:minmax(220px,300px) auto;grid-template-rows:auto auto auto 1fr;grid-template-areas:"bar board" "pl board" "msg board" "ctl board";justify-content:center;align-items:start;column-gap:16px}
- #sTB>.bsBar{grid-area:bar;width:100%}#tbPl{grid-area:pl;grid-auto-flow:row}#tbMsg{grid-area:msg}#tbCtl{grid-area:ctl}#tbBoard{grid-area:board;align-self:center}
+ #sTB>.bsBar{grid-area:bar;width:100%}#tbPl{grid-area:pl;grid-auto-flow:row}.tbp{padding:6px 8px}#sTB{gap:6px}#tbMsg{grid-area:msg}#tbCtl{grid-area:ctl}#tbBoard{grid-area:board;align-self:center}
 }
 #tbEnd .panel{background:#0e3a80;width:min(100%,400px);text-align:center}
 </style>
@@ -605,7 +606,7 @@ function botPick(s){const G=geoOf(s);
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=storeGet('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261212090145',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261212092538',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -1016,7 +1017,7 @@ chipGroup($('#lPawns'),n=>localPawns=n);
 chipGroup($('#lTeam'),n=>{localTeam=n;if(n){localN=4;pressN('localN',4)}});
 function setupForGame(){const bsg=gameKind==='bs',M=window.LPG[gameKind];
   if(M){$('#lGrid').classList.add('hide');$('#lShips').classList.add('hide');$('#lLevel').classList.toggle('hide',localMode!=='bot');['lPawns','lTeam','lTeamNote'].forEach(id=>$('#'+id).classList.add('hide'));$('#localN').classList.toggle('hide',M.players[0]===M.players[1]);
-    $('#setupHead').textContent=M.players[0]===M.players[1]?'Options':'How many players?';$('#setupTitle').textContent=M.name+(localMode==='bot'?' vs computer':': pass and play');$('#setupNote').textContent=localMode==='bot'?'You play first colour. The computer plays the rest.':'Everyone shares this phone and takes turns.';$('#lnick').classList.toggle('hide',localMode!=='bot');tbOptsUI('l');return}
+    $('#setupHead').textContent=M.players[0]===M.players[1]?'Options':'How many players?';$('#setupTitle').textContent=M.name+(localMode==='bot'?' vs computer':': pass and play');$('#setupNote').textContent=localMode==='bot'?(M.options?.some(o=>o.id==='seat')?'Pick your side. The computer plays the other.':M.players[1]>2?'You play the first colour. The computer plays the rest.':'You go first. The computer plays the other side.'):'Everyone shares this phone and takes turns.';$('#lnick').classList.toggle('hide',localMode!=='bot');tbOptsUI('l');return}
   ['lGrid','lShips','lLevel'].forEach(id=>$('#'+id).classList.toggle('hide',!bsg));
   ['localN','lPawns','lTeam','lTeamNote'].forEach(id=>$('#'+id).classList.toggle('hide',bsg||(gameKind==='snl'&&id!=='localN')));
   $('#setupHead').textContent=bsg?'Grid and ships':'How many players?';
@@ -1026,6 +1027,7 @@ $('#goPass').addEventListener('click',()=>{setTimeout(setupForGame);localMode='p
 $('#localStart').addEventListener('click',()=>{const v=$('#lnick').value.trim().slice(0,16);if(v){myName=v;try{storeSet('ludo-name',v)}catch(e){}$('#nick').value=v}if(gameKind==='bs'){startBsLocal(localGrid,localShips,localLevel);return}
   if(isTB(gameKind)){const M=window.LPG[gameKind],n=M.players[0]===M.players[1]?M.players[0]:localN,opts=Object.assign({},tbOpt.l);
     const pl=Array.from({length:n},(_,i)=>localMode==='bot'?(i===0?{name:myName||'Player',type:'human'}:{name:n>2?'CPU '+i:'CPU',type:'bot'}):{name:(M.pnames?M.pnames[i]:'Player '+(i+1)),type:'human'});
+    if(localMode==='bot'&&n===2&&+opts.seat===1)pl.reverse();
     tbStartLocal(gameKind,pl,opts,localMode==='bot'?localLevel:0,tbOptLabel(M,opts));return}
   startLocal(localMode,localN)});
 function startLocal(m,n){
@@ -1490,9 +1492,10 @@ function tbRender(stOverride){
   $('#tbInfo').textContent=M.name+(g.optLabel?' · '+g.optLabel:'')+' · '+(mode==='online'?'Room '+g.code:g.players.some(p=>p.type==='bot')?'Vs computer':'Pass and play');
   $('#tbSnd').textContent=muted?'🔇':'🔊';
   const t=M.turn(st),me=tbViewer();
+  $('#tbPl').classList.toggle('many',g.players.length>2);
   $('#tbPl').innerHTML=g.players.map((p,i)=>`<div class="tbp${g.status==='playing'&&t===i?' on':''}" id="tbp${i}"><span class="pc" style="background:${M.colors[i]}"></span><div class="nm"><b>${esc(p.name)}</b><small>${esc(M.chip?M.chip(st,i):'')}</small></div>${(mode==='online'?i===me:p.type!=='bot')&&mode==='online'?'<button class="pe" data-pe="'+i+'" aria-label="Send a reaction">😊</button>':''}</div>`).join('');
   document.querySelectorAll('#tbPl [data-pe]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openTray(+b.dataset.pe,b)}));
-  const ui=tbUI();M.render($('#tbBoard'),st,ui);
+  const ui=tbUI();if(!M.ctlH)$('#tbCtl').innerHTML='';M.render($('#tbBoard'),st,ui);
   let msg=M.msg?M.msg(st,ui):'';
   if(!msg){const who=g.players[t]?.name;msg=g.status==='done'?'':ui.canAct?(mode==='online'||g.players.filter(p=>p.type!=='bot').length===1?'Your turn':who+"'s turn"):who+' is thinking…'}
   $('#tbMsg').textContent=msg;
@@ -1554,5 +1557,9 @@ start();
 </script>
 <script src="games/rev.js"></script>
 <script src="games/nav.js"></script>
+<script src="games/apa.js"></script>
+<script src="games/pal.js"></script>
+<script src="games/daa.js"></script>
+<script src="games/carrom.js"></script>
 <script>setTimeout(()=>{window.__lpReady&&window.__lpReady();window.markSoon&&markSoon()})</script>
 </body></html>
