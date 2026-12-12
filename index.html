@@ -50,11 +50,15 @@ button,input{font:inherit;color:inherit}
 .scr{min-height:100%;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:18px}
 .home h1{font-size:clamp(44px,9vw,72px);text-shadow:0 4px 0 #071d45}
 .home h1 span{color:#ffd84d}
+.gpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,420px)}
+.gpick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;border-radius:14px;border:2px solid transparent;background:rgba(0,0,0,.22);color:#fff;font:800 13px/1.15 'Baloo 2',Nunito,sans-serif;cursor:pointer;min-height:74px}
+.gpick button svg{width:30px;height:30px}
+.gpick button[aria-pressed=true]{background:#fff;color:#0b2f6b;border-color:#ffd84d;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .gtabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(0,0,0,.25);width:min(100%,380px)}
 .gtabs button{flex:1;min-height:44px;padding:0 4px;line-height:1.1;border:0;border-radius:12px;background:none;color:var(--mute);font:800 16px "Baloo 2",Nunito,sans-serif;cursor:pointer}
 .gtabs button[aria-selected=true]{background:#fff;color:#0b2f6b;box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .home p.sub{margin:-8px 0 0;color:var(--mute);text-align:center}
-.demo{width:min(78vw,340px,44vh);aspect-ratio:1;border:8px solid var(--wood);border-radius:18px;box-shadow:0 10px 0 var(--wood2),0 26px 40px rgba(0,0,0,.45);overflow:hidden;transform:rotate(-3deg);background:#fdfaf3}
+.demo{width:min(70vw,300px,34vh);aspect-ratio:1;border:8px solid var(--wood);border-radius:18px;box-shadow:0 10px 0 var(--wood2),0 26px 40px rgba(0,0,0,.45);overflow:hidden;transform:rotate(-3deg);background:#fdfaf3}
 .demo svg{display:block;width:100%;height:100%}
 .menu{display:grid;gap:12px;width:min(100%,380px)}
 .menu .btn{min-height:58px;font-size:19px;justify-content:flex-start;padding-left:18px}
@@ -65,7 +69,7 @@ button,input{font:inherit;color:inherit}
 </style>
 <section id="sHome" class="scr home">
   <h1>Ludo <span>Pasanga</span></h1>
-  <div class="gtabs" role="tablist" aria-label="Choose a game"><button role="tab" data-g="ludo" aria-selected="true">Ludo</button><button role="tab" data-g="snl" aria-selected="false">Snakes &amp; Ladders</button><button role="tab" data-g="bs" aria-selected="false">Battleship</button></div>
+  <div class="gpick" aria-label="Choose a game"><button data-g="ludo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e63946"/><rect x="5" y="5" width="6" height="6" rx="1" fill="#fff"/><rect x="13" y="13" width="6" height="6" rx="1" fill="#fff"/><path d="M12 3v18M3 12h18" stroke="#fff" stroke-width="2"/></svg><span>Ludo</span></button><button data-g="snl" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#23a455"/><path d="M7 19V5M12 19V5M7 8h5M7 12h5M7 16h5" stroke="#fff" stroke-width="1.8"/><path d="M15 5c4 2-2 6 2 9s-1 5 1 6" stroke="#ffd84d" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><span>Snakes &amp; Ladders</span></button><button data-g="bs" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#1f7ae0"/><path d="M5 14h14l-2 4H7z" fill="#fff"/><rect x="10" y="9" width="4" height="5" fill="#fff"/><circle cx="17" cy="7" r="2.2" fill="#ff5e7a"/></svg><span>Battleship</span></button><button data-g="pal" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="6" width="22" height="12" rx="6" fill="#8a5a2b"/><circle cx="4.5" cy="10" r="1.2" fill="#f3e2c0"/><circle cx="7.5" cy="10" r="1.2" fill="#f3e2c0"/><circle cx="10.5" cy="10" r="1.2" fill="#f3e2c0"/><circle cx="13.5" cy="10" r="1.2" fill="#f3e2c0"/><circle cx="16.5" cy="10" r="1.2" fill="#f3e2c0"/><circle cx="19.5" cy="10" r="1.2" fill="#f3e2c0"/><circle cx="4.5" cy="14" r="1.2" fill="#f3e2c0"/><circle cx="7.5" cy="14" r="1.2" fill="#f3e2c0"/><circle cx="10.5" cy="14" r="1.2" fill="#f3e2c0"/><circle cx="13.5" cy="14" r="1.2" fill="#f3e2c0"/><circle cx="16.5" cy="14" r="1.2" fill="#f3e2c0"/><circle cx="19.5" cy="14" r="1.2" fill="#f3e2c0"/></svg><span>Pallanguzhi</span></button><button data-g="apa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L22 20H2z" fill="#f4e3c0" stroke="#8a5a2b" stroke-width="1.5"/><path d="M12 2L7 20M12 2l5 18M5 13h14" stroke="#8a5a2b" stroke-width="1.2"/><circle cx="12" cy="5" r="2" fill="#e8590c"/><circle cx="8" cy="18" r="1.6" fill="#fff" stroke="#333" stroke-width=".8"/></svg><span>Aadu Puli Attam</span></button><button data-g="carrom" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2" fill="#e9c98f" stroke="#7a4a24" stroke-width="2"/><circle cx="4" cy="4" r="2" fill="#26262e"/><circle cx="20" cy="4" r="2" fill="#26262e"/><circle cx="4" cy="20" r="2" fill="#26262e"/><circle cx="20" cy="20" r="2" fill="#26262e"/><circle cx="12" cy="12" r="2" fill="#e63946"/><circle cx="9.5" cy="12" r="1.8" fill="#fff" stroke="#999" stroke-width=".5"/><circle cx="14.5" cy="12" r="1.8" fill="#26262e"/></svg><span>Carrom</span></button><button data-g="rev" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="#1e7a46"/><circle cx="9" cy="9" r="3.2" fill="#fff"/><circle cx="15" cy="9" r="3.2" fill="#111"/><circle cx="9" cy="15" r="3.2" fill="#111"/><circle cx="15" cy="15" r="3.2" fill="#fff"/></svg><span>Reversi</span></button><button data-g="nav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" fill="none" stroke="#f3e2c0" stroke-width="1.6"/><rect x="6" y="6" width="12" height="12" fill="none" stroke="#f3e2c0" stroke-width="1.6"/><rect x="10" y="10" width="4" height="4" fill="none" stroke="#f3e2c0" stroke-width="1.6"/><path d="M12 2v8M12 14v8M2 12h8M14 12h8" stroke="#f3e2c0" stroke-width="1.6"/><circle cx="2" cy="2" r="2" fill="#e63946"/><circle cx="18" cy="6" r="2" fill="#26262e" stroke="#fff" stroke-width=".6"/></svg><span>Navakankari</span></button><button data-g="daa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2" fill="#f3e2c0" stroke="#8a5a2b" stroke-width="1.5"/><path d="M6 2v20M10 2v20M14 2v20M18 2v20M2 6h20M2 10h20M2 14h20M2 18h20" stroke="#8a5a2b" stroke-width=".7"/><path d="M10 10l4 4M14 10l-4 4M2 10l4 4M6 10l-4 4" stroke="#e63946" stroke-width="1"/></svg><span>Daayam</span></button></div>
   <p class="sub" id="homeSub">Roll a six, race your four pawns home.</p>
   <div class="demo" id="demo"></div>
   <div class="menu">
@@ -114,6 +118,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
   </div>
   <div class="panel">
     <h2>Create a room</h2>
+    <div id="cOpts" class="hide" style="display:grid;gap:12px"></div>
     <div class="chips hide" id="cGrid" aria-label="Grid size"><button class="chip" data-n="10" aria-pressed="true">10×10 · 5 ships</button><button class="chip" data-n="15" aria-pressed="false">15×15 · 8 ships</button><button class="chip" data-n="20" aria-pressed="false">20×20 · 10 ships</button></div>
     <div class="stepper hide" id="cShips"><span>Ships</span><button data-d="-1" aria-label="Fewer ships">−</button><b id="cShipsN">5</b><button data-d="1" aria-label="More ships">+</button><span class="fleetPv" id="cShipsPv"></span></div>
     <div class="chips" id="createN"><button class="chip" data-n="2" aria-pressed="true">2 players</button><button class="chip" data-n="3" aria-pressed="false">3 players</button><button class="chip" data-n="4" aria-pressed="false">4 players</button><button class="chip big" data-n="5" aria-pressed="false">5 · pentagon</button><button class="chip big" data-n="6" aria-pressed="false">6 · hexagon</button></div>
@@ -135,6 +140,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
     <h2 id="setupHead">How many players?</h2>
     <div class="chips hide" id="lGrid" aria-label="Grid size"><button class="chip" data-n="10" aria-pressed="true">10×10</button><button class="chip" data-n="15" aria-pressed="false">15×15</button><button class="chip" data-n="20" aria-pressed="false">20×20</button></div>
     <div class="stepper hide" id="lShips"><span>Ships</span><button data-d="-1" aria-label="Fewer ships">−</button><b id="lShipsN">5</b><button data-d="1" aria-label="More ships">+</button><span class="fleetPv" id="lShipsPv"></span></div>
+    <div id="lOpts" class="hide" style="display:grid;gap:12px"></div>
     <div class="chips hide" id="lLevel" aria-label="Computer skill"><button class="chip" data-n="1" aria-pressed="false">Easy computer</button><button class="chip" data-n="2" aria-pressed="true">Smart computer</button></div>
     <div class="chips" id="localN"><button class="chip" data-n="2" aria-pressed="false">2</button><button class="chip" data-n="3" aria-pressed="false">3</button><button class="chip" data-n="4" aria-pressed="true">4</button><button class="chip big" data-n="5" aria-pressed="false">5 · pentagon</button><button class="chip big" data-n="6" aria-pressed="false">6 · hexagon</button></div>
     <div class="chips" id="lPawns" aria-label="Game length"><button class="chip" data-n="4" aria-pressed="true">Classic · 4 pawns</button><button class="chip" data-n="2" aria-pressed="false">Quick · 2 pawns</button></div>
@@ -327,6 +333,35 @@ body[data-dice=marble] .f{background:linear-gradient(145deg,#4a4a58,#1d1d26 60%,
   </div>
 </section>
 <div class="bsEnd hide" id="bsEnd"><div class="panel"><h2 id="bsEndT">You win!</h2><div class="stats" id="bsStats"></div><button class="btn" id="bsAgain">Play again</button><button class="btn alt" id="bsMenu">Menu</button></div></div>
+<style>
+#sTB{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:8px;min-height:100dvh;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));justify-items:center;align-content:start}
+#sTB.hide{display:none}
+.tbPl{width:100%;max-width:760px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.tbp{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--card);border:2px solid transparent;min-width:0;position:relative}
+.tbp.on{border-color:#ffd84d;box-shadow:0 0 0 4px rgba(255,216,77,.25)}
+.tbp .pc{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.5)}
+.tbp .nm{flex:1;min-width:0}.tbp b{display:block;font:800 16px/1.1 'Baloo 2',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tbp small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbp .pe{position:static}
+#tbBoard{position:relative;width:var(--tbw);height:var(--tbh);touch-action:none}
+#tbBoard svg{display:block;width:100%;height:100%}
+#tbCtl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:0}
+#tbCtl:empty{display:none}
+.gpick .soon{opacity:.5;position:relative}.gpick .soon::after{content:'Soon';position:absolute;top:5px;right:6px;font:800 10px/1 sans-serif;background:#ffd84d;color:#222;padding:3px 5px;border-radius:6px}
+@media (orientation:landscape) and (max-height:620px){
+ #sTB{grid-template-columns:minmax(220px,300px) auto;grid-template-rows:auto auto auto 1fr;grid-template-areas:"bar board" "pl board" "msg board" "ctl board";justify-content:center;align-items:start;column-gap:16px}
+ #sTB>.bsBar{grid-area:bar;width:100%}#tbPl{grid-area:pl;grid-auto-flow:row}#tbMsg{grid-area:msg}#tbCtl{grid-area:ctl}#tbBoard{grid-area:board;align-self:center}
+}
+#tbEnd .panel{background:#0e3a80;width:min(100%,400px);text-align:center}
+</style>
+<section id="sTB" class="hide">
+  <div class="bsBar"><button class="back" id="tbBack" aria-label="Back to menu">‹</button><span class="t" id="tbInfo"></span><button class="back" id="tbHelp" aria-label="How to play">?</button><button class="back" id="tbSnd" aria-label="Sound"></button></div>
+  <div class="tbPl" id="tbPl"></div>
+  <p class="bsMsg" id="tbMsg"></p>
+  <div id="tbBoard"></div>
+  <div id="tbCtl"></div>
+</section>
+<div class="bsEnd hide" id="tbEnd"><div class="panel"><h2 id="tbEndT">You win!</h2><div class="stats" id="tbStats"></div><button class="btn" id="tbAgain">Play again</button><button class="btn alt" id="tbMenu">Menu</button></div></div>
+<div class="bsEnd hide" id="tbHelpO"><div class="panel"><h2 id="tbHelpT">How to play</h2><div id="tbHelpB" style="text-align:left;display:grid;gap:8px;font-size:15px"></div><button class="btn" id="tbHelpX">Got it</button></div></div>
 <div class="over hide" id="tossO"><div class="panel"><h2>Who starts?</h2><p class="small" style="margin:0 auto">The toss winner starts first with one pawn already out. Everyone else needs a 6.</p><div class="rank" id="tossList"></div><button class="btn" id="tossBtn">Toss</button><p class="small hide" id="tossWait" style="margin:0 auto"></p></div></div>
 <div class="over hide" id="over"><div class="panel"><h2 id="overTitle">Game over</h2><div class="rank" id="rank"></div><div class="stats" id="stats"></div><button class="btn" id="again">Play again</button><button class="btn alt" id="overMenu">Menu</button></div></div>
 <div class="over hide" id="confirm"><div class="panel"><h2>Leave this game?</h2><p class="small" style="margin:0 auto" id="confirmTxt">Your progress in this game will be lost.</p><button class="btn" id="cfYes">Leave</button><button class="btn alt" id="cfNo">Keep playing</button></div></div>
@@ -462,19 +497,32 @@ function snlSVG(){
 {const demo=[[0,5,0],[0,-1,1],[1,12,0],[1,30,1],[2,3,0],[2,-1,2],[3,20,0],[3,52,1],[0,-1,3],[1,-1,3],[2,-1,3],[3,-1,3]];
 let u='';demo.forEach(([c,p,k])=>{const[x,y]=pos(c,p,k);u+=`<use href="#pawn" x="${(x-.5).toFixed(2)}" y="${(y-.95).toFixed(2)}" width="1" height="1.25" color="${HEX[c]}"/>`});
 $('#demo').innerHTML=boardSVG(u,false);window.__ludoDemo=$('#demo').innerHTML}
-let gameKind='ludo';try{const gk=storeGet('ludo-game');gameKind=gk==='snl'||gk==='bs'?gk:'ludo'}catch(e){}
+let gameKind='ludo';try{gameKind=storeGet('ludo-game')||'ludo'}catch(e){}
 function snlDemo(){let u='';[[0,23],[1,47],[2,66],[3,89]].forEach(([c,n])=>{const[x,y]=snlXY(n).map(v=>v/1.5);u+=`<use href="#pawnb" x="${(x-.32).toFixed(2)}" y="${(y-.6).toFixed(2)}" width=".64" height=".8" color="${HEX[c]}"/>`});return snlSVG().replace('</svg>',u+'</svg>')}
-function setGameKind(k,save=true){gameKind=k;if(save)try{storeSet('ludo-game',k)}catch(e){}
-  document.querySelectorAll('.gtabs [data-g]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.g===k)));
-  $('#homeSub').textContent=k==='bs'?'Hide your fleet, then bomb your friend\'s ships. 2 players, online.':k==='snl'?'Climb the ladders, dodge the snakes. First to 100 wins.':'Roll a six, race your four pawns home.';
-  $('#demo').innerHTML=k==='bs'?bsDemo():k==='snl'?snlDemo():window.__ludoDemo;
-  $('#goPass').classList.toggle('hide',k==='bs');$('#cGrid').classList.toggle('hide',k!=='bs');$('#cShips').classList.toggle('hide',k!=='bs');$('#createN').classList.toggle('hide',k==='bs');
-  ['cPawns','cTeam','cTeamNote','lPawns','lTeam','lTeamNote'].forEach(id=>$('#'+id)?.classList.toggle('hide',k==='snl'||k==='bs'));
-  document.querySelectorAll('.chip.big').forEach(b=>b.classList.toggle('hide',k==='snl'));
-  if(k==='snl'){if(createN>4){createN=4;pressN('createN',4)}if(localN>4){localN=4;pressN('localN',4)}}
-  if(k==='bs'){createN=2;pressN('createN',2)}
+function setGameKind(k,save=true){if(!['ludo','snl','bs'].includes(k)&&!isTB(k))k='ludo';gameKind=k;if(save)try{storeSet('ludo-game',k)}catch(e){}
+  const M=window.LPG[k];
+  document.querySelectorAll('.gpick [data-g]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===k)));
+  $('#homeSub').textContent=M?M.tagline:k==='bs'?'Hide your fleet, then bomb your friend\'s ships. 2 players.':k==='snl'?'Climb the ladders, dodge the snakes. First to 100 wins.':'Roll a six, race your four pawns home.';
+  $('#demo').innerHTML=M?(M.demo?M.demo():''):k==='bs'?bsDemo():k==='snl'?snlDemo():window.__ludoDemo;
+  $('#goPass').classList.toggle('hide',k==='bs'||(M&&M.pass===false));$('#goBot').classList.toggle('hide',!!(M&&M.bot===false));
+  $('#cGrid').classList.toggle('hide',k!=='bs');$('#cShips').classList.toggle('hide',k!=='bs');
+  ['cPawns','cTeam','cTeamNote','lPawns','lTeam','lTeamNote'].forEach(id=>$('#'+id)?.classList.toggle('hide',k!=='ludo'));
+  document.querySelectorAll('.chip.big').forEach(b=>b.classList.toggle('hide',k!=='ludo'));
+  /* how many players this game allows */
+  const[mn,mx]=M?M.players:k==='bs'?[2,2]:k==='snl'?[2,4]:[2,6];
+  ['createN','localN'].forEach(id=>{document.querySelectorAll('#'+id+' .chip').forEach(b=>b.classList.toggle('hide',+b.dataset.n<mn||+b.dataset.n>mx));$('#'+id).classList.toggle('hide',mn===mx)});
+  if(createN<mn||createN>mx){createN=mx===2?2:Math.min(4,mx);pressN('createN',createN)}if(localN<mn||localN>mx){localN=Math.min(4,mx);pressN('localN',localN)}
+  tbOptsUI('c');tbOptsUI('l');
 }
-document.querySelectorAll('.gtabs [data-g]').forEach(b=>b.addEventListener('click',()=>setGameKind(b.dataset.g)));
+document.querySelectorAll('.gpick [data-g]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.g;if(!['ludo','snl','bs'].includes(k)&&!isTB(k)){toast(b.textContent.trim()+' is coming in the next update');return}setGameKind(k)}));
+function markSoon(){document.querySelectorAll('.gpick [data-g]').forEach(b=>{const k=b.dataset.g;b.classList.toggle('soon',!['ludo','snl','bs'].includes(k)&&!isTB(k))})}
+/* each game can offer its own options (chips) on the online and vs-computer screens */
+const tbOpt={c:{},l:{}};
+function tbOptsUI(p){const el=$('#'+p+'Opts');if(!el)return;const M=window.LPG[gameKind];if(!M||!M.options){el.innerHTML='';el.classList.add('hide');return}
+  el.classList.remove('hide');
+  el.innerHTML=M.options.filter(o=>!(p==='c'&&o.local)).map(o=>{const cur=tbOpt[p][o.id]??o.def;tbOpt[p][o.id]=cur;return`<div class="fld" style="display:grid;gap:6px"><span style="font-weight:800;font-size:15px">${esc(o.label)}</span><div class="chips">${o.choices.map(([v,l])=>`<button class="chip" data-o="${o.id}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${esc(l)}</button>`).join('')}</div></div>`}).join('')}
+['c','l'].forEach(p=>$('#'+p+'Opts')?.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const M=window.LPG[gameKind],o=M.options.find(x=>x.id===b.dataset.o);const v=o.choices.find(c=>String(c[0])===b.dataset.v)[0];tbOpt[p][o.id]=v;tbOptsUI(p)}));
+function tbOptLabel(M,opts){return(M.options||[]).filter(o=>o.show).map(o=>(o.choices.find(c=>c[0]===opts[o.id])||[])[1]).filter(Boolean).join(' · ')}
 
 /* ---------- rules ---------- */
 /* a game opens with a toss: the winner starts first with one pawn already out, everyone else waits for a 6 */
@@ -557,7 +605,7 @@ function botPick(s){const G=geoOf(s);
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=storeGet('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261212071025',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261212072934',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -622,7 +670,7 @@ let g=null,mode=null,lp=null,busy=false,autoT=null,botT=null,changedAt=Date.now(
 let me=null,loadT=null,shownNote=0;
 const toastEl=$('#toast');let toastT;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2600)}
-function show(id){$('#bsEnd')?.classList.add('hide');['sHome','sOnline','sSetup','sRoom','sGame','sBS'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));if(id!=='sGame'){$('#over').classList.add('hide')}window.scrollTo(0,0)}
+function show(id){$('#bsEnd')?.classList.add('hide');$('#tbEnd')?.classList.add('hide');$('#tbHelpO')?.classList.add('hide');['sHome','sOnline','sSetup','sRoom','sGame','sBS','sTB'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));if(id!=='sGame'){$('#over').classList.add('hide')}window.scrollTo(0,0)}
 function sizeBoard(){
   const vv=window.visualViewport,vw=Math.round(vv?vv.width:innerWidth),vh=Math.round(vv?vv.height:innerHeight);
   const sg=$('#sGame'),cs=getComputedStyle(sg),padX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),padY=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
@@ -673,6 +721,7 @@ async function knock(o,j,slow){
 function isHuman(c){return mode==='local'?lp?.[c]?.type==='human':true}
 function canAct(c){if(!g||g.status!=='playing')return false;if(mode==='local')return isHuman(c);return g.players?.find(p=>p.c===c)?.id===me}
 function nameOf(c){
+  if(g?.game==='tb')return g.players?.[c]?.name||'Player';
   if(g?.game==='bs')return g.players?.[c]?.name||(c?'CPU':'Player');
   if(mode==='local')return lp?.[c]?.name||NAME[c];
   const p=g?.players?.find(x=>x.c===c);if(!p)return NAME[c];return p.name||(p.id===me?(myName||'Player'):'Friend');
@@ -820,8 +869,8 @@ $('#emoTray').addEventListener('click',e=>{const b=e.target.closest('[data-e]');
   if(Date.now()-lastEmo<1200)return;lastEmo=Date.now();const c=trayC;showEmo(c,b.dataset.e);
   if(mode==='online'&&roomCode&&client)client.publish(TOP(roomCode)+'/emo',JSON.stringify({id:me,e:b.dataset.e}),{qos:0})});
 function showEmo(c,e){
-  if(!EMOS.includes(e)||!g)return;if(g.game==='bs'){if(!$('#bsp'+c))return}else if(!g.cols?.includes(c))return;
-  const r=(g.game==='bs'?$('#bsp'+c):$('#p'+c)).getBoundingClientRect();const d=document.createElement('div');d.className='bub';d.textContent=e;d.dataset.n=nameOf(c);
+  if(!EMOS.includes(e)||!g)return;if(g.game==='bs'){if(!$('#bsp'+c))return}else if(g.game==='tb'){if(!$('#tbp'+c))return}else if(!g.cols?.includes(c))return;
+  const r=(g.game==='bs'?$('#bsp'+c):g.game==='tb'?$('#tbp'+c):$('#p'+c)).getBoundingClientRect();const d=document.createElement('div');d.className='bub';d.textContent=e;d.dataset.n=nameOf(c);
   d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+6)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2700);
   emoSound(e);
 }
@@ -965,14 +1014,20 @@ const pressN=(id,n)=>document.querySelectorAll('#'+id+' .chip').forEach(x=>x.set
 chipGroup($('#localN'),n=>{localN=n;if(n!==4&&localTeam){localTeam=0;pressN('lTeam',0)}});
 chipGroup($('#lPawns'),n=>localPawns=n);
 chipGroup($('#lTeam'),n=>{localTeam=n;if(n){localN=4;pressN('localN',4)}});
-function setupForGame(){const bsg=gameKind==='bs';
+function setupForGame(){const bsg=gameKind==='bs',M=window.LPG[gameKind];
+  if(M){$('#lGrid').classList.add('hide');$('#lShips').classList.add('hide');$('#lLevel').classList.toggle('hide',localMode!=='bot');['lPawns','lTeam','lTeamNote'].forEach(id=>$('#'+id).classList.add('hide'));$('#localN').classList.toggle('hide',M.players[0]===M.players[1]);
+    $('#setupHead').textContent=M.players[0]===M.players[1]?'Options':'How many players?';$('#setupTitle').textContent=M.name+(localMode==='bot'?' vs computer':': pass and play');$('#setupNote').textContent=localMode==='bot'?'You play first colour. The computer plays the rest.':'Everyone shares this phone and takes turns.';$('#lnick').classList.toggle('hide',localMode!=='bot');tbOptsUI('l');return}
   ['lGrid','lShips','lLevel'].forEach(id=>$('#'+id).classList.toggle('hide',!bsg));
   ['localN','lPawns','lTeam','lTeamNote'].forEach(id=>$('#'+id).classList.toggle('hide',bsg||(gameKind==='snl'&&id!=='localN')));
   $('#setupHead').textContent=bsg?'Grid and ships':'How many players?';
   if(bsg){$('#setupTitle').textContent='Battleship vs computer';$('#setupNote').textContent='You hide your fleet, the computer hides its own. First to sink every ship wins.'}}
 $('#goBot').addEventListener('click',()=>{setTimeout(setupForGame);localMode='bot';setTimeout(()=>{if(gameKind==='snl')$('#setupTitle').textContent='Snakes & Ladders vs computer'});$('#lnick').classList.remove('hide');$('#lnick').value=myName||'';$('#setupTitle').textContent='Play vs computer';$('#setupNote').textContent='You play Red. The computer plays the other colours.';show('sSetup')});
-$('#goPass').addEventListener('click',()=>{localMode='pass';setTimeout(()=>{if(gameKind==='snl')$('#setupTitle').textContent='Snakes & Ladders: pass and play'});$('#lnick').classList.add('hide');$('#setupTitle').textContent='Pass and play';$('#setupNote').textContent='Everyone shares this device and takes turns tapping.';show('sSetup')});
-$('#localStart').addEventListener('click',()=>{const v=$('#lnick').value.trim().slice(0,16);if(v){myName=v;try{storeSet('ludo-name',v)}catch(e){}$('#nick').value=v}if(gameKind==='bs'){startBsLocal(localGrid,localShips,localLevel);return}startLocal(localMode,localN)});
+$('#goPass').addEventListener('click',()=>{setTimeout(setupForGame);localMode='pass';setTimeout(()=>{if(gameKind==='snl')$('#setupTitle').textContent='Snakes & Ladders: pass and play'});$('#lnick').classList.add('hide');$('#setupTitle').textContent='Pass and play';$('#setupNote').textContent='Everyone shares this device and takes turns tapping.';show('sSetup')});
+$('#localStart').addEventListener('click',()=>{const v=$('#lnick').value.trim().slice(0,16);if(v){myName=v;try{storeSet('ludo-name',v)}catch(e){}$('#nick').value=v}if(gameKind==='bs'){startBsLocal(localGrid,localShips,localLevel);return}
+  if(isTB(gameKind)){const M=window.LPG[gameKind],n=M.players[0]===M.players[1]?M.players[0]:localN,opts=Object.assign({},tbOpt.l);
+    const pl=Array.from({length:n},(_,i)=>localMode==='bot'?(i===0?{name:myName||'Player',type:'human'}:{name:n>2?'CPU '+i:'CPU',type:'bot'}):{name:(M.pnames?M.pnames[i]:'Player '+(i+1)),type:'human'});
+    tbStartLocal(gameKind,pl,opts,localMode==='bot'?localLevel:0,tbOptLabel(M,opts));return}
+  startLocal(localMode,localN)});
 function startLocal(m,n){
   const arms=gameKind!=='snl'&&n>4?n:4,cols=seatsFor(arms,n);lp={};cols.forEach(c=>lp[c]=m==='bot'?(c===0?{type:'human',name:myName||'Player'}:{type:'bot',name:localTeam&&c===2?'CPU partner':'CPU'}):{type:'human',name:NAME[c]});
   mode='local';g=null;shownNote=-1;const s=gameKind==='snl'?snlNew(cols):newGame(cols,{arms,pawns:localPawns,team:!!localTeam&&n===4});s.code='local';show('sGame');sizeBoard();commit(s);
@@ -984,7 +1039,7 @@ $('#gameMenu').addEventListener('click',()=>{if(g&&g.status==='playing'){$('#con
 $('#cfNo').addEventListener('click',()=>$('#confirm').classList.add('hide'));
 $('#cfYes').addEventListener('click',()=>{$('#confirm').classList.add('hide');leaveGame(true)});
 function leaveGame(home){
-  clearTimeout(bs?.cpuT);
+  clearTimeout(bs?.cpuT);clearTimeout(tb?.botT);
   clearTimeout(autoT);clearTimeout(botT);
   if(roomCode&&client)client.unsubscribe([TOP(roomCode),TOP(roomCode)+'/req',TOP(roomCode)+'/emo',TOP(roomCode)+'/rv/+']);clearInterval(joinTimer);joinTimer=null;clearTimeout(loadT);roomCode=null;gotRoom=false;g=null;mode=null;busy=false;
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -1056,7 +1111,7 @@ function openOnline(){show('sOnline');connect().catch(()=>{})}
 $('#joinForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#joinCode').value.trim().toUpperCase();if(/^[A-Z0-9]{4,6}$/.test(c))joinRoom(c);else toast('Enter the room code')});
 $('#createBtn').addEventListener('click',async()=>{
   const b=$('#createBtn');b.disabled=true;
-  try{await connect();const code=genCode();const doc=gameKind==='bs'?{v:1,code,host:me,game:'bs',grid:createGrid,fleet:fleetFor(createGrid,createShips),seats:2,status:'waiting',created:Date.now(),players:[{id:me,name:getName()}],seq:1}:{v:1,code,host:me,game:gameKind,seats:createN,arms:gameKind!=='snl'&&createN>4?createN:4,pawns:gameKind==='snl'?4:createPawns,team:gameKind!=='snl'&&!!createTeam&&createN===4,status:'waiting',created:Date.now(),players:[{id:me,name:getName()}],seq:1};
+  try{await connect();const code=genCode();const TM=window.LPG[gameKind];const doc=TM?{v:1,code,host:me,game:'tb',kind:gameKind,opts:Object.assign({},tbOpt.c),optLabel:tbOptLabel(TM,tbOpt.c),seats:TM.players[0]===TM.players[1]?TM.players[0]:createN,status:'waiting',created:Date.now(),players:[{id:me,name:getName()}],seq:1}:gameKind==='bs'?{v:1,code,host:me,game:'bs',grid:createGrid,fleet:fleetFor(createGrid,createShips),seats:2,status:'waiting',created:Date.now(),players:[{id:me,name:getName()}],seq:1}:{v:1,code,host:me,game:gameKind,seats:createN,arms:gameKind!=='snl'&&createN>4?createN:4,pawns:gameKind==='snl'?4:createPawns,team:gameKind!=='snl'&&!!createTeam&&createN===4,status:'waiting',created:Date.now(),players:[{id:me,name:getName()}],seq:1};
     enterRoom(code);g=doc;gotRoom=true;publish(TOP(code),doc,true);renderRoom();show('sRoom')}
   catch(e){toast('Could not create the room. Try again.')}
   b.disabled=false;
@@ -1088,6 +1143,7 @@ function onRoom(d){
   }
   clearInterval(joinTimer);joinTimer=null;
   if(d.game==='bs'){bsOnState(d);return}
+  if(d.game==='tb'){tbOnState(d);return}
   if(!d.players.some(p=>p.id===me)&&!(g&&g.status!=='waiting'))toast('Game already started. You are watching.');
   if($('#sGame').classList.contains('hide')){show('sGame');sizeBoard()}
   setState(d);
@@ -1095,7 +1151,7 @@ function onRoom(d){
 function roomLink(code){return location.origin+location.pathname+'#room-'+code}
 function renderRoom(){
   $('#roomCode').textContent=g.code;$('#roomLink').value=roomLink(g.code);
-  $('#seatHead').textContent=g.game==='bs'?'Battleship '+g.grid+'×'+g.grid+' · '+(g.fleet||FLEETS[g.grid]).length+' ships · Players '+g.players.length+'/2':(g.game==='snl'?'Snakes & Ladders · ':(g.arms===6?'Hexagon Ludo · ':g.arms===5?'Pentagon Ludo · ':'Ludo · '))+'Players '+g.players.length+'/'+g.seats+(g.game==='snl'?'':(g.pawns===2?' · Quick':' · Classic')+(g.team?' · Teams':''));
+  $('#seatHead').textContent=g.game==='tb'?(window.LPG[g.kind]?.name||'Game')+(g.optLabel?' · '+g.optLabel:'')+' · Players '+g.players.length+'/'+g.seats:g.game==='bs'?'Battleship '+g.grid+'×'+g.grid+' · '+(g.fleet||FLEETS[g.grid]).length+' ships · Players '+g.players.length+'/2':(g.game==='snl'?'Snakes & Ladders · ':(g.arms===6?'Hexagon Ludo · ':g.arms===5?'Pentagon Ludo · ':'Ludo · '))+'Players '+g.players.length+'/'+g.seats+(g.game==='snl'?'':(g.pawns===2?' · Quick':' · Classic')+(g.team?' · Teams':''));
   const tl=i=>g.team?' · Team '+(i%2?2:1):'';
   let h=g.players.map((p,i)=>`<div class="item"><span class="dot" style="background:${HEX[seatsFor(g.arms||4,g.seats)[i]]}"><svg viewBox="0 0 40 50"><use href="#pawn"/></svg></span><b>${esc(p.name||'Friend')}</b><small>${p.id===g.host?'Host':'Ready'}${tl(i)}</small></div>`).join('');
   for(let i=g.players.length;i<g.seats;i++)h+=`<div class="item" style="opacity:.55"><span class="dot" style="background:${HEX[seatsFor(g.arms||4,g.seats)[i]]}"></span><b>Waiting for a friend…</b><small>${tl(i).replace(' · ','')}</small></div>`;
@@ -1114,10 +1170,11 @@ $('#roomNick').addEventListener('change',()=>{
   else publish(TOP(roomCode)+'/req',{id:me,name:v});
   toast('Name saved');
 });
-$('#shareBtn').addEventListener('click',()=>{navigator.share({title:'Ludo Pasanga',text:'Join my '+(g.game==='bs'?'Battleship':g.game==='snl'?'Snakes & Ladders':'Ludo')+' game! Room '+g.code,url:roomLink(g.code)}).catch(()=>{})});
+$('#shareBtn').addEventListener('click',()=>{navigator.share({title:'Ludo Pasanga',text:'Join my '+(g.game==='tb'?window.LPG[g.kind]?.name:g.game==='bs'?'Battleship':g.game==='snl'?'Snakes & Ladders':'Ludo')+' game! Room '+g.code,url:roomLink(g.code)}).catch(()=>{})});
 $('#startBtn').addEventListener('click',()=>{
   if(!g||g.host!==me||g.players.length<2)return;
   if(g.game==='bs'){bsStart(g);return}
+  if(g.game==='tb'){tbStart(g);return}
   const n=g.players.length,cols=g.game==='snl'?SEATS[n]:seatsFor(g.arms||4,n);const players=g.players.map((p,i)=>({id:p.id,name:p.name,c:cols[i]}));
   const ng=Object.assign({v:1,code:g.code,host:g.host,seats:g.seats,created:g.created},g.game==='snl'?snlNew(cols):newGame(cols,{arms:g.arms||4,pawns:g.pawns,team:g.team&&n===4}),{players});
   const base=g.seq||0;g={seq:base};show('sGame');sizeBoard();commit(ng);
@@ -1395,7 +1452,84 @@ function bsDemo(){const n=10;let s=`<svg viewBox="0 0 ${n} ${n}" aria-hidden="tr
   [[5,3],[0,8],[6,9],[9,0],[4,4]].forEach(([x,y])=>s+=`<circle cx="${x+.5}" cy="${y+.5}" r=".14" fill="#fff"/>`);
   return s+'</svg>'}
 
-window.__ludo={get g(){return g},setState:s=>setState(s)};
+/* ================= shared engine for the newer board games =================
+   Each game lives in games/<id>.js and registers window.LPG[id] = {name, colors, players:[min,max],
+   init(n,opts), turn(st), legal(st), apply(st,move) -> {st, ev}, status(st) -> {done, winner, draw},
+   ai(st,level) -> move, render(el,st,ui), play?(el,prevSt,move,ev,ui) -> Promise, msg?(st,ui), chip?(st,i), stats?(st), help}. */
+window.LPG=window.LPG||{};
+const isTB=k=>!!window.LPG[k];
+const TBM=()=>window.LPG[g?.kind];
+let tb={busy:false,botT:null,ui:{}};
+function tbMe(){if(!g)return -1;if(mode==='online')return g.players.findIndex(p=>p.id===me);return -2} /* -2: every human on this phone */
+function tbCanAct(){if(!g||g.status!=='playing'||tb.busy)return false;const t=TBM().turn(g.st);if(mode==='online')return g.players[t]?.id===me;return g.players[t]?.type!=='bot'}
+function tbViewer(){const t=TBM().turn(g.st),m=tbMe();if(m>=0)return m;const humans=g.players.map((p,i)=>p.type==='bot'?-1:i).filter(i=>i>=0);return humans.length===1?humans[0]:(humans.includes(t)?t:humans[0]??0)}
+function tbCommit(ng){const prev=g;ng.seq=(g.seq||0)+1;if(mode==='online')publish(TOP(roomCode),ng,true);tbOnState(ng,prev)}
+function tbMove(move,force){
+  if(force){if(!g||g.status!=='playing'||tb.busy)return false}else if(!tbCanAct())return false;const M=TBM();let r;try{r=M.apply(g.st,move)}catch(e){console.warn(e);return false}if(!r)return false;
+  const ng=clone(g);ng.st=r.st;ng.last={n:(g.last?.n||0)+1,move,ev:r.ev||null,by:M.turn(g.st)};
+  const s=M.status(r.st);if(s.done){ng.status='done';ng.winner=s.draw?-1:s.winner}
+  tbCommit(ng);return true;
+}
+async function tbOnState(d,prevOverride){
+  const prev=prevOverride||g;g=d;if(mode!=='local')mode='online';
+  if($('#sTB').classList.contains('hide'))show('sTB');
+  const M=TBM();if(!M){$('#tbMsg').textContent='Update the app to play this game.';return}
+  if(prev&&prev.code===d.code&&d.last&&d.last.n!==prev.last?.n&&prev.st&&M.play&&!reduced){tb.busy=true;try{tbRender(prev.st);await M.play($('#tbBoard'),prev.st,d.last.move,d.last.ev,tbUI())}catch(e){}tb.busy=false}
+  if(d.last&&d.last.n!==prev?.last?.n&&d.last.by!==tbViewer()&&mode!=='local')tone(660,.08,{type:'triangle',vol:.08});
+  tbRender();
+  if(d.status==='done')tbEnd(prev);else $('#tbEnd').classList.add('hide');
+  tbBot();
+}
+function tbUI(){return{me:tbViewer(),canAct:tbCanAct(),onMove:tbMove,level:g.level||2,local:mode==='local',names:g.players.map(p=>p.name),sleep,tone,noise,toast,reduced,HEX,esc,setMsg:t=>$('#tbMsg').textContent=t,ctl:$('#tbCtl')}}
+function tbSize(){const M=TBM(),vw=innerWidth,vh=(window.visualViewport?.height)||innerHeight,ar=M.aspect||1;
+  const land=matchMedia('(orientation:landscape) and (max-height:620px)').matches,ctlH=M.ctlH||0,availW=land?vw-Math.min(300,Math.max(220,vw*.32))-46:Math.min(vw-20,760),availH=land?vh-32:vh-190-ctlH;let w=availW,h=w/ar;if(h>availH){h=Math.max(200,availH);w=h*ar}
+  document.documentElement.style.setProperty('--tbw',Math.round(w)+'px');document.documentElement.style.setProperty('--tbh',Math.round(h)+'px')}
+function tbRender(stOverride){
+  if(!g||g.game!=='tb')return;const M=TBM(),st=stOverride||g.st;tbSize();
+  $('#tbInfo').textContent=M.name+(g.optLabel?' · '+g.optLabel:'')+' · '+(mode==='online'?'Room '+g.code:g.players.some(p=>p.type==='bot')?'Vs computer':'Pass and play');
+  $('#tbSnd').textContent=muted?'🔇':'🔊';
+  const t=M.turn(st),me=tbViewer();
+  $('#tbPl').innerHTML=g.players.map((p,i)=>`<div class="tbp${g.status==='playing'&&t===i?' on':''}" id="tbp${i}"><span class="pc" style="background:${M.colors[i]}"></span><div class="nm"><b>${esc(p.name)}</b><small>${esc(M.chip?M.chip(st,i):'')}</small></div>${(mode==='online'?i===me:p.type!=='bot')&&mode==='online'?'<button class="pe" data-pe="'+i+'" aria-label="Send a reaction">😊</button>':''}</div>`).join('');
+  document.querySelectorAll('#tbPl [data-pe]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openTray(+b.dataset.pe,b)}));
+  const ui=tbUI();M.render($('#tbBoard'),st,ui);
+  let msg=M.msg?M.msg(st,ui):'';
+  if(!msg){const who=g.players[t]?.name;msg=g.status==='done'?'':ui.canAct?(mode==='online'||g.players.filter(p=>p.type!=='bot').length===1?'Your turn':who+"'s turn"):who+' is thinking…'}
+  $('#tbMsg').textContent=msg;
+}
+function tbBot(){
+  clearTimeout(tb.botT);if(mode!=='local'||!g||g.game!=='tb'||g.status!=='playing'||tb.busy)return;
+  const M=TBM(),t=M.turn(g.st);if(g.players[t]?.type!=='bot')return;const seq=g.seq;
+  tb.botT=setTimeout(()=>{if(!g||g.seq!==seq||tb.busy)return;let mv;try{mv=M.ai(g.st,g.level||2)}catch(e){console.warn(e)}
+    if(mv==null)return;tbMove(mv,true)},M.botDelay||700);
+}
+function tbEnd(prev){
+  const M=TBM(),me=tbViewer(),w=g.winner;
+  if(!prev||prev.status!=='done'){if(w===me||mode==='local'&&g.players[w]?.type!=='bot'){SFX.win();fireworks()}else if(w>=0)tone(300,.8,{to:120,type:'triangle',vol:.12})}
+  $('#tbEndT').textContent=w===-1?"It's a draw!":(g.players[w]?.name||'Someone')+' wins!';
+  const st=M.stats?M.stats(g.st):null;
+  $('#tbStats').innerHTML=st?`<table><thead><tr><th>Player</th>${st.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${g.players.map((p,i)=>`<tr><td><i style="background:${M.colors[i]}"></i>${esc(p.name)}</td>${st.rows[i].map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
+  const host=mode!=='online'||g.host===me;$('#tbAgain').disabled=!host;$('#tbAgain').textContent=host?'Play again':'Host can restart';
+  if(!prev||prev.status!=='done')setTimeout(()=>$('#tbEnd').classList.remove('hide'),900);
+}
+function tbNewSt(d){const M=window.LPG[d.kind];return M.init(d.players.length,d.opts||{})}
+function tbStart(d){const ng=Object.assign({},d,{game:'tb',status:'playing',round:(d.round||0)+1,winner:null,last:null,st:tbNewSt(d),players:d.players.map((p,i)=>Object.assign({},p,{c:i}))});tbCommit(ng)}
+function tbStartLocal(kind,players,opts,level,optLabel){
+  leaveGame(false);mode='local';
+  g={v:1,code:'loc'+Date.now().toString(36),host:me,game:'tb',kind,opts,optLabel,level,players:players.map((p,i)=>Object.assign({c:i},p)),status:'playing',round:1,seq:1,winner:null,last:null};
+  g.st=tbNewSt(g);tbOnState(g,null);
+}
+$('#tbAgain').addEventListener('click',()=>{if(mode==='online'&&g?.host!==me)return;$('#tbEnd').classList.add('hide');const d=clone(g);if(mode==='local'){d.seq=(g.seq||0);d.st=tbNewSt(d);d.status='playing';d.winner=null;d.last=null;d.round=(d.round||1)+1;const prev=g;g=d;tbOnState(d,null);return}tbStart(d)});
+$('#tbMenu').addEventListener('click',()=>{$('#tbEnd').classList.add('hide');leaveGame(true)});
+$('#tbEnd').addEventListener('click',e=>{if(e.target.id==='tbEnd')$('#tbEnd').classList.add('hide')});
+$('#tbBack').addEventListener('click',()=>{$('#confirmTxt').textContent=mode==='online'?'You can rejoin from the room link while the game is on.':'This game will end.';$('#confirm').classList.remove('hide')});
+$('#tbSnd').addEventListener('click',()=>{setMute(!muted);tbRender()});
+$('#tbHelp').addEventListener('click',()=>{const M=TBM();if(!M)return;$('#tbHelpT').textContent='How to play '+M.name;$('#tbHelpB').innerHTML=M.help;$('#tbHelpO').classList.remove('hide')});
+$('#tbHelpX').addEventListener('click',()=>$('#tbHelpO').classList.add('hide'));
+addEventListener('resize',()=>{if(g?.game==='tb'&&!$('#sTB').classList.contains('hide'))tbRender()});
+/* helpers handed to game files */
+window.LP={sleep,tone,noise,toast,esc,HEX,get reduced(){return reduced},SFX};
+
+window.__ludo={get g(){return g},setState:s=>setState(s),tbMove:(m,f)=>tbMove(m,f),tbCanAct:()=>tbCanAct()};
 /* if browser storage was wiped but the database copy survived, bring the settings back */
 idbAll().then(all=>{let changed=false;for(const k of ['ludo-mute','ludo-autoroll','ludo-look','ludo-name','ludo-game','ludo-id']){
     let have=null;try{have=localStorage.getItem(k)}catch(e){}if(k==='ludo-id'&&freshId){if(all[k]&&!roomCode){me=all[k];storeSet(k,me)}else storeSet(k,me);continue}
@@ -1408,7 +1542,7 @@ idbAll().then(all=>{let changed=false;for(const k of ['ludo-mute','ludo-autoroll
   if(!ok){p.textContent='⚠️ This browser is blocking storage (private mode?), so settings reset each time. Open the link in Chrome or Safari.';p.classList.add('warn2')}
   else if(inApp){p.textContent='⚠️ You opened this inside another app. Its browser may forget settings. Open in Chrome or Safari, or install the app.';p.classList.add('warn2')}
   else p.textContent='✓ Settings are saved on this phone.'})();
-setGameKind(gameKind,false);
+{const saved=gameKind;setGameKind(['ludo','snl','bs'].includes(saved)?saved:'ludo',false);window.markSoon=markSoon;window.__lpReady=()=>{if(isTB(saved))setGameKind(saved,false)}}
 /* ---------- boot ---------- */
 function start(){
   const m=/^#room-([A-Za-z0-9]{4,6})$/.exec(location.hash||'');
@@ -1417,4 +1551,7 @@ function start(){
 start();
 }
 </script>
+<script src="games/rev.js"></script>
+<script src="games/nav.js"></script>
+<script>setTimeout(()=>{window.__lpReady&&window.__lpReady();window.markSoon&&markSoon()})</script>
 </body></html>
