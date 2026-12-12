@@ -89,6 +89,10 @@ button,input{font:inherit;color:inherit}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-height:44px;min-width:64px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;font-weight:800}
 .chips+.small{margin-top:-4px!important}
+.stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.stepper>span:first-child{font-weight:800}
+.stepper button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;font-size:22px;font-weight:800;cursor:pointer}
+.stepper b{min-width:28px;text-align:center;font:800 22px 'Baloo 2',sans-serif}
+.fleetPv{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%}.fleetPv i{display:inline-flex;gap:1px}.fleetPv i u{width:8px;height:8px;border-radius:2px;background:#8a97a8}
 .chip[aria-pressed=true]{background:#fff;color:#0b2f6b;border-color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
 input.code{min-height:48px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.2);padding:8px 14px;font-size:20px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
@@ -111,6 +115,7 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
   <div class="panel">
     <h2>Create a room</h2>
     <div class="chips hide" id="cGrid" aria-label="Grid size"><button class="chip" data-n="10" aria-pressed="true">10×10 · 5 ships</button><button class="chip" data-n="15" aria-pressed="false">15×15 · 8 ships</button><button class="chip" data-n="20" aria-pressed="false">20×20 · 10 ships</button></div>
+    <div class="stepper hide" id="cShips"><span>Ships</span><button data-d="-1" aria-label="Fewer ships">−</button><b id="cShipsN">5</b><button data-d="1" aria-label="More ships">+</button><span class="fleetPv" id="cShipsPv"></span></div>
     <div class="chips" id="createN"><button class="chip" data-n="2" aria-pressed="true">2 players</button><button class="chip" data-n="3" aria-pressed="false">3 players</button><button class="chip" data-n="4" aria-pressed="false">4 players</button><button class="chip big" data-n="5" aria-pressed="false">5 · pentagon</button><button class="chip big" data-n="6" aria-pressed="false">6 · hexagon</button></div>
     <div class="chips" id="cPawns" aria-label="Game length"><button class="chip" data-n="4" aria-pressed="true">Classic · 4 pawns</button><button class="chip" data-n="2" aria-pressed="false">Quick · 2 pawns</button></div>
     <div class="chips" id="cTeam" aria-label="Teams"><button class="chip" data-n="0" aria-pressed="true">Everyone for themselves</button><button class="chip" data-n="1" aria-pressed="false">Teams 2 vs 2</button></div>
@@ -127,7 +132,10 @@ input.link{min-height:44px;border-radius:12px;border:2px solid var(--line);backg
 <section id="sSetup" class="scr hide">
   <div class="top"><button class="back" data-home aria-label="Back">‹</button><h1 id="setupTitle">Play vs computer</h1></div>
   <div class="panel">
-    <h2>How many players?</h2>
+    <h2 id="setupHead">How many players?</h2>
+    <div class="chips hide" id="lGrid" aria-label="Grid size"><button class="chip" data-n="10" aria-pressed="true">10×10</button><button class="chip" data-n="15" aria-pressed="false">15×15</button><button class="chip" data-n="20" aria-pressed="false">20×20</button></div>
+    <div class="stepper hide" id="lShips"><span>Ships</span><button data-d="-1" aria-label="Fewer ships">−</button><b id="lShipsN">5</b><button data-d="1" aria-label="More ships">+</button><span class="fleetPv" id="lShipsPv"></span></div>
+    <div class="chips hide" id="lLevel" aria-label="Computer skill"><button class="chip" data-n="1" aria-pressed="false">Easy computer</button><button class="chip" data-n="2" aria-pressed="true">Smart computer</button></div>
     <div class="chips" id="localN"><button class="chip" data-n="2" aria-pressed="false">2</button><button class="chip" data-n="3" aria-pressed="false">3</button><button class="chip" data-n="4" aria-pressed="true">4</button><button class="chip big" data-n="5" aria-pressed="false">5 · pentagon</button><button class="chip big" data-n="6" aria-pressed="false">6 · hexagon</button></div>
     <div class="chips" id="lPawns" aria-label="Game length"><button class="chip" data-n="4" aria-pressed="true">Classic · 4 pawns</button><button class="chip" data-n="2" aria-pressed="false">Quick · 2 pawns</button></div>
     <div class="chips" id="lTeam" aria-label="Teams"><button class="chip" data-n="0" aria-pressed="true">Everyone for themselves</button><button class="chip" data-n="1" aria-pressed="false">Teams 2 vs 2</button></div>
@@ -352,6 +360,11 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- board geometry (colour order = turn order, clockwise) ---------- */
 const NAME=['Red','Green','Black','Blue','Purple','Pink'],HEX=['#e63946','#23a455','#26262e','#1f7ae0','#8e44ad','#f72585'];
+/* Battleship fleets (defined early: the setup screens use them) */
+const FLEETS={10:[5,4,3,3,2],15:[5,4,4,3,3,3,2,2],20:[6,5,5,4,4,3,3,3,2,2]};
+/* ships are taken from this list in order, so 5 ships on 10x10 is the classic fleet; every count up to the max fits */
+const SHIP_POOL={10:[5,4,3,3,2,2,3,2,4,2],15:[5,4,4,3,3,3,2,2,5,4,3,2,3,2,4],20:[6,5,5,4,4,3,3,3,2,2,6,5,4,4,3,3,2,2,5,4]};
+const fleetFor=(n,k)=>SHIP_POOL[n].slice(0,Math.max(1,Math.min(k,SHIP_POOL[n].length))).sort((a,b)=>b-a);
 const OFF=[39,0,13,26];
 const TRACK=[];const P=(x,y)=>TRACK.push([x,y]);
 for(let x=1;x<=5;x++)P(x,6);for(let y=5;y>=0;y--)P(6,y);P(7,0);for(let y=0;y<=5;y++)P(8,y);
@@ -455,7 +468,7 @@ function setGameKind(k,save=true){gameKind=k;if(save)try{storeSet('ludo-game',k)
   document.querySelectorAll('.gtabs [data-g]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.g===k)));
   $('#homeSub').textContent=k==='bs'?'Hide your fleet, then bomb your friend\'s ships. 2 players, online.':k==='snl'?'Climb the ladders, dodge the snakes. First to 100 wins.':'Roll a six, race your four pawns home.';
   $('#demo').innerHTML=k==='bs'?bsDemo():k==='snl'?snlDemo():window.__ludoDemo;
-  ['goBot','goPass'].forEach(id=>$('#'+id).classList.toggle('hide',k==='bs'));$('#cGrid').classList.toggle('hide',k!=='bs');$('#createN').classList.toggle('hide',k==='bs');
+  $('#goPass').classList.toggle('hide',k==='bs');$('#cGrid').classList.toggle('hide',k!=='bs');$('#cShips').classList.toggle('hide',k!=='bs');$('#createN').classList.toggle('hide',k==='bs');
   ['cPawns','cTeam','cTeamNote','lPawns','lTeam','lTeamNote'].forEach(id=>$('#'+id)?.classList.toggle('hide',k==='snl'||k==='bs'));
   document.querySelectorAll('.chip.big').forEach(b=>b.classList.toggle('hide',k==='snl'));
   if(k==='snl'){if(createN>4){createN=4;pressN('createN',4)}if(localN>4){localN=4;pressN('localN',4)}}
@@ -544,7 +557,7 @@ function botPick(s){const G=geoOf(s);
 /* ---------- sound (synthesised, no files) ---------- */
 let AC=null,muted=false;try{muted=storeGet('ludo-mute')==='1'}catch(e){}
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
-const APP_VERSION='20261212063747',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
+const APP_VERSION='20261212065249',SV=APP_VERSION,SAMPLES={roll:'sounds/roll.mp3?v='+SV,kill:'sounds/kill.mp3?v='+SV,home:'sounds/home.mp3?v='+SV},BUF={};let loading=false,lastOwnRoll=0;
 function loadSamples(){if(loading)return;const a=AC;if(!a)return;loading=true;
   Object.entries(SAMPLES).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>{const p=a.decodeAudioData(b,res,rej);if(p&&p.catch)p.catch(rej)})).then(buf=>BUF[k]=buf).catch(()=>{}))}
 function play(k,vol=1){const a=muted?null:ac();if(!a||!BUF[k])return false;const src=a.createBufferSource(),gn=a.createGain();src.buffer=BUF[k];gn.gain.value=vol;src.connect(gn).connect(a.destination);src.start();return true}
@@ -660,6 +673,7 @@ async function knock(o,j,slow){
 function isHuman(c){return mode==='local'?lp?.[c]?.type==='human':true}
 function canAct(c){if(!g||g.status!=='playing')return false;if(mode==='local')return isHuman(c);return g.players?.find(p=>p.c===c)?.id===me}
 function nameOf(c){
+  if(g?.game==='bs')return g.players?.[c]?.name||(c?'CPU':'Player');
   if(mode==='local')return lp?.[c]?.name||NAME[c];
   const p=g?.players?.find(x=>x.c===c);if(!p)return NAME[c];return p.name||(p.id===me?(myName||'Player'):'Friend');
 }
@@ -951,9 +965,14 @@ const pressN=(id,n)=>document.querySelectorAll('#'+id+' .chip').forEach(x=>x.set
 chipGroup($('#localN'),n=>{localN=n;if(n!==4&&localTeam){localTeam=0;pressN('lTeam',0)}});
 chipGroup($('#lPawns'),n=>localPawns=n);
 chipGroup($('#lTeam'),n=>{localTeam=n;if(n){localN=4;pressN('localN',4)}});
-$('#goBot').addEventListener('click',()=>{localMode='bot';setTimeout(()=>{if(gameKind==='snl')$('#setupTitle').textContent='Snakes & Ladders vs computer'});$('#lnick').classList.remove('hide');$('#lnick').value=myName||'';$('#setupTitle').textContent='Play vs computer';$('#setupNote').textContent='You play Red. The computer plays the other colours.';show('sSetup')});
+function setupForGame(){const bsg=gameKind==='bs';
+  ['lGrid','lShips','lLevel'].forEach(id=>$('#'+id).classList.toggle('hide',!bsg));
+  ['localN','lPawns','lTeam','lTeamNote'].forEach(id=>$('#'+id).classList.toggle('hide',bsg||(gameKind==='snl'&&id!=='localN')));
+  $('#setupHead').textContent=bsg?'Grid and ships':'How many players?';
+  if(bsg){$('#setupTitle').textContent='Battleship vs computer';$('#setupNote').textContent='You hide your fleet, the computer hides its own. First to sink every ship wins.'}}
+$('#goBot').addEventListener('click',()=>{setTimeout(setupForGame);localMode='bot';setTimeout(()=>{if(gameKind==='snl')$('#setupTitle').textContent='Snakes & Ladders vs computer'});$('#lnick').classList.remove('hide');$('#lnick').value=myName||'';$('#setupTitle').textContent='Play vs computer';$('#setupNote').textContent='You play Red. The computer plays the other colours.';show('sSetup')});
 $('#goPass').addEventListener('click',()=>{localMode='pass';setTimeout(()=>{if(gameKind==='snl')$('#setupTitle').textContent='Snakes & Ladders: pass and play'});$('#lnick').classList.add('hide');$('#setupTitle').textContent='Pass and play';$('#setupNote').textContent='Everyone shares this device and takes turns tapping.';show('sSetup')});
-$('#localStart').addEventListener('click',()=>{const v=$('#lnick').value.trim().slice(0,16);if(v){myName=v;try{storeSet('ludo-name',v)}catch(e){}$('#nick').value=v}startLocal(localMode,localN)});
+$('#localStart').addEventListener('click',()=>{const v=$('#lnick').value.trim().slice(0,16);if(v){myName=v;try{storeSet('ludo-name',v)}catch(e){}$('#nick').value=v}if(gameKind==='bs'){startBsLocal(localGrid,localShips,localLevel);return}startLocal(localMode,localN)});
 function startLocal(m,n){
   const arms=gameKind!=='snl'&&n>4?n:4,cols=seatsFor(arms,n);lp={};cols.forEach(c=>lp[c]=m==='bot'?(c===0?{type:'human',name:myName||'Player'}:{type:'bot',name:localTeam&&c===2?'CPU partner':'CPU'}):{type:'human',name:NAME[c]});
   mode='local';g=null;shownNote=-1;const s=gameKind==='snl'?snlNew(cols):newGame(cols,{arms,pawns:localPawns,team:!!localTeam&&n===4});s.code='local';show('sGame');sizeBoard();commit(s);
@@ -965,6 +984,7 @@ $('#gameMenu').addEventListener('click',()=>{if(g&&g.status==='playing'){$('#con
 $('#cfNo').addEventListener('click',()=>$('#confirm').classList.add('hide'));
 $('#cfYes').addEventListener('click',()=>{$('#confirm').classList.add('hide');leaveGame(true)});
 function leaveGame(home){
+  clearTimeout(bs?.cpuT);
   clearTimeout(autoT);clearTimeout(botT);
   if(roomCode&&client)client.unsubscribe([TOP(roomCode),TOP(roomCode)+'/req',TOP(roomCode)+'/emo',TOP(roomCode)+'/rv/+']);clearInterval(joinTimer);joinTimer=null;clearTimeout(loadT);roomCode=null;gotRoom=false;g=null;mode=null;busy=false;
   try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -978,7 +998,20 @@ const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const genCode=()=>Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');
 let createN=2;chipGroup($('#createN'),n=>{createN=n;if(n!==4&&createTeam){createTeam=0;pressN('cTeam',0)}});
 chipGroup($('#cPawns'),n=>createPawns=n);
-let createGrid=10;chipGroup($('#cGrid'),n=>createGrid=n);
+let createGrid=10,createShips=5;
+/* a - / + control for how many ships; the preview shows each ship's length */
+function shipStepper(p,getGrid,getN,setN){
+  const draw=()=>{const n=getGrid(),k=getN(),max=SHIP_POOL[n].length;$('#'+p+'ShipsN').textContent=k;
+    $('#'+p+'ShipsPv').innerHTML=fleetFor(n,k).map(l=>'<i>'+'<u></u>'.repeat(l)+'</i>').join('');
+    const[dn,up]=document.querySelectorAll('#'+p+'Ships button');dn.disabled=k<=1;up.disabled=k>=max;up.setAttribute('aria-label','More ships (up to '+max+')')};
+  $('#'+p+'Ships').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const max=SHIP_POOL[getGrid()].length;setN(Math.max(1,Math.min(max,getN()+ +b.dataset.d)));draw()});
+  return draw;
+}
+const drawCShips=shipStepper('c',()=>createGrid,()=>createShips,v=>createShips=v);
+chipGroup($('#cGrid'),n=>{createGrid=n;createShips=FLEETS[n].length;drawCShips()});drawCShips();
+let localGrid=10,localShips=5,localLevel=2;
+const drawLShips=shipStepper('l',()=>localGrid,()=>localShips,v=>localShips=v);
+chipGroup($('#lGrid'),n=>{localGrid=n;localShips=FLEETS[n].length;drawLShips()});chipGroup($('#lLevel'),n=>localLevel=n);drawLShips();
 chipGroup($('#cTeam'),n=>{createTeam=n;if(n){createN=4;pressN('createN',4)}});
 let client=null,roomCode=null,joinTimer=null,joinTries=0,gotRoom=false;
 try{me=storeGet('ludo-id')}catch(e){}
@@ -1023,7 +1056,7 @@ function openOnline(){show('sOnline');connect().catch(()=>{})}
 $('#joinForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#joinCode').value.trim().toUpperCase();if(/^[A-Z0-9]{4,6}$/.test(c))joinRoom(c);else toast('Enter the room code')});
 $('#createBtn').addEventListener('click',async()=>{
   const b=$('#createBtn');b.disabled=true;
-  try{await connect();const code=genCode();const doc=gameKind==='bs'?{v:1,code,host:me,game:'bs',grid:createGrid,seats:2,status:'waiting',created:Date.now(),players:[{id:me,name:getName()}],seq:1}:{v:1,code,host:me,game:gameKind,seats:createN,arms:gameKind!=='snl'&&createN>4?createN:4,pawns:gameKind==='snl'?4:createPawns,team:gameKind!=='snl'&&!!createTeam&&createN===4,status:'waiting',created:Date.now(),players:[{id:me,name:getName()}],seq:1};
+  try{await connect();const code=genCode();const doc=gameKind==='bs'?{v:1,code,host:me,game:'bs',grid:createGrid,fleet:fleetFor(createGrid,createShips),seats:2,status:'waiting',created:Date.now(),players:[{id:me,name:getName()}],seq:1}:{v:1,code,host:me,game:gameKind,seats:createN,arms:gameKind!=='snl'&&createN>4?createN:4,pawns:gameKind==='snl'?4:createPawns,team:gameKind!=='snl'&&!!createTeam&&createN===4,status:'waiting',created:Date.now(),players:[{id:me,name:getName()}],seq:1};
     enterRoom(code);g=doc;gotRoom=true;publish(TOP(code),doc,true);renderRoom();show('sRoom')}
   catch(e){toast('Could not create the room. Try again.')}
   b.disabled=false;
@@ -1062,7 +1095,7 @@ function onRoom(d){
 function roomLink(code){return location.origin+location.pathname+'#room-'+code}
 function renderRoom(){
   $('#roomCode').textContent=g.code;$('#roomLink').value=roomLink(g.code);
-  $('#seatHead').textContent=g.game==='bs'?'Battleship '+g.grid+'×'+g.grid+' · Players '+g.players.length+'/2':(g.game==='snl'?'Snakes & Ladders · ':(g.arms===6?'Hexagon Ludo · ':g.arms===5?'Pentagon Ludo · ':'Ludo · '))+'Players '+g.players.length+'/'+g.seats+(g.game==='snl'?'':(g.pawns===2?' · Quick':' · Classic')+(g.team?' · Teams':''));
+  $('#seatHead').textContent=g.game==='bs'?'Battleship '+g.grid+'×'+g.grid+' · '+(g.fleet||FLEETS[g.grid]).length+' ships · Players '+g.players.length+'/2':(g.game==='snl'?'Snakes & Ladders · ':(g.arms===6?'Hexagon Ludo · ':g.arms===5?'Pentagon Ludo · ':'Ludo · '))+'Players '+g.players.length+'/'+g.seats+(g.game==='snl'?'':(g.pawns===2?' · Quick':' · Classic')+(g.team?' · Teams':''));
   const tl=i=>g.team?' · Team '+(i%2?2:1):'';
   let h=g.players.map((p,i)=>`<div class="item"><span class="dot" style="background:${HEX[seatsFor(g.arms||4,g.seats)[i]]}"><svg viewBox="0 0 40 50"><use href="#pawn"/></svg></span><b>${esc(p.name||'Friend')}</b><small>${p.id===g.host?'Host':'Ready'}${tl(i)}</small></div>`).join('');
   for(let i=g.players.length;i<g.seats;i++)h+=`<div class="item" style="opacity:.55"><span class="dot" style="background:${HEX[seatsFor(g.arms||4,g.seats)[i]]}"></span><b>Waiting for a friend…</b><small>${tl(i).replace(' · ','')}</small></div>`;
@@ -1134,7 +1167,7 @@ if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent))$('#iosHint').clas
 /* ================= Battleship =================
    Each phone keeps its own ships. The shooter posts a pending shot; the defender's phone
    answers hit / miss / sunk. Ships are only shown to the other player when the game ends. */
-const FLEETS={10:[5,4,3,3,2],15:[5,4,4,3,3,3,2,2],20:[6,5,5,4,4,3,3,3,2,2]};
+const bsFleet=()=>g?.fleet||FLEETS[g?.grid]||FLEETS[10];
 const SHIPN={6:'Supercarrier',5:'Carrier',4:'Battleship',3:'Cruiser',2:'Destroyer'};
 const BSC=['#e63946','#1f7ae0'];
 let bs={ships:[],dir:'h',cur:0,key:'',sel:null,zoom:false,answered:'',readySent:null,rv:{},rvSent:'',animN:[0,0],busy:false};
@@ -1155,7 +1188,7 @@ function bsRandom(n,sizes){
 }
 function bsSave(){const v=JSON.stringify(bs.ships);try{localStorage.setItem(bsKey(),v)}catch(e){}idbSet(bsKey(),v)}
 async function bsLoad(){let v=null;try{v=localStorage.getItem(bsKey())}catch(e){}if(!v){const all=await idbAll();v=all[bsKey()]||null}try{return v?JSON.parse(v):null}catch(e){return null}}
-function bsCommit(ng){const prev=g;ng.seq=(g.seq||0)+1;publish(TOP(roomCode),ng,true);bsOnState(ng,prev)}
+function bsCommit(ng){const prev=g;ng.seq=(g.seq||0)+1;if(mode==='online')publish(TOP(roomCode),ng,true);bsOnState(ng,prev)}
 /* shots BY player i land on player (1-i)'s grid */
 function bsShotMap(i){const m=new Map();(g.shots?.[i]||[]).forEach(s=>{m.set(s.x+','+s.y,s);if(s.r==='s'&&s.ship)s.ship.forEach(([x,y])=>{const k=x+','+y;m.set(k,Object.assign({},m.get(k)||{x,y},{r:'s'}))})});return m}
 function bsSunk(i){return(g.shots?.[i]||[]).filter(s=>s.r==='s').length}
@@ -1177,7 +1210,7 @@ async function bsAnimShot(onEnemy,s){
 }
 /* ---------- state ---------- */
 async function bsOnState(d,prevOverride){
-  const prev=prevOverride||g;g=d;mode='online';
+  const prev=prevOverride||g;g=d;if(mode!=='local')mode='online';
   if($('#sBS').classList.contains('hide'))show('sBS');
   const mi=bsMe();
   if(bs.key!==bsKey()){bs.key=bsKey();bs.ships=(await bsLoad())||[];bs.cur=bs.ships.length;bs.sel=null;bs.answered='';bs.readySent=null;bs.rvSent='';bs.rv={};bs.animN=[(d.shots?.[0]||[]).length,(d.shots?.[1]||[]).length];if(g!==d)return}
@@ -1187,6 +1220,7 @@ async function bsOnState(d,prevOverride){
   bsRender();
   for(const[i,s]of newOnes){await bsAnimShot(i===mi,s);bsRender()}
   if(d.status==='playing'&&d.pending&&mi>=0&&d.pending.by!==mi)bsAnswer(d.pending);
+  if(bsLocal())cpuStep();
   if(d.status==='done'){bsReveal();bsShowEnd(prev)}else $('#bsEnd').classList.add('hide');
 }
 function bsAnswer(p){
@@ -1199,9 +1233,10 @@ function bsAnswer(p){
   const ng=clone(g);ng.shots[p.by].push(res);ng.pending=null;
   const allSunk=bs.ships.every(sh=>bsCells(sh).every(([x,y])=>hits.has(x+','+y)));
   if(allSunk){ng.status='done';ng.winner=p.by}else ng.turn=1-p.by;
+  if(bsLocal()&&res.r==='s'&&Math.random()<.7)setTimeout(()=>showEmo(1,['😂','😎','🔥'][Math.floor(Math.random()*3)]),1200);
   bsCommit(ng);
 }
-function bsReveal(){const mi=bsMe();if(mi<0||!bs.ships.length)return;const k=(g.round||1)+':'+mi;if(bs.rvSent===k)return;bs.rvSent=k;publish(TOP(roomCode)+'/rv/'+mi,{round:g.round||1,ships:bs.ships},true)}
+function bsReveal(){if(bsLocal()){bs.rv[1]=bs.cpuShips;return}const mi=bsMe();if(mi<0||!bs.ships.length)return;const k=(g.round||1)+':'+mi;if(bs.rvSent===k)return;bs.rvSent=k;publish(TOP(roomCode)+'/rv/'+mi,{round:g.round||1,ships:bs.ships},true)}
 function bsOnReveal(idx,t){let r;try{r=JSON.parse(t)}catch(e){return}if(!r||r.round!==(g?.round||1)||!Array.isArray(r.ships))return;bs.rv[idx]=r.ships;bsRender()}
 /* ---------- drawing ---------- */
 function bsGridHTML(n,cellFn){let h='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)h+=`<div class="c ${cellFn(x,y)}" data-x="${x}" data-y="${y}"></div>`;return h}
@@ -1214,7 +1249,7 @@ function bsSize(){
   document.documentElement.style.setProperty('--mw',Math.round(Math.min(150,Math.max(100,gw*.36)))+'px');
 }
 function bsPlayers(){
-  const mi=bsMe();[0,1].forEach(i=>{const el=$('#bsp'+i),left=(FLEETS[g.grid]||[]).length-bsSunk(1-i);
+  const mi=bsMe();[0,1].forEach(i=>{const el=$('#bsp'+i),left=bsFleet().length-bsSunk(1-i);
     const st=g.status==='placing'?(g.ready?.[i]?'Ready':'Placing ships…'):left+' ships left';
     el.innerHTML=`<span class="dotc" style="background:${BSC[i]}"></span><div class="nm"><b>${esc(bsName(i))}</b><small>${st}</small></div>${i===mi?'<button class="pe" id="bspe" aria-label="Send a reaction">😊</button>':''}`;
     el.classList.toggle('on',g.status==='playing'&&g.turn===i)});
@@ -1223,11 +1258,11 @@ function bsPlayers(){
 function bsRender(){
   if(!g||g.game!=='bs')return;const n=g.grid,mi=bsMe(),grid=$('#bsGrid');bsSize();
   grid.style.setProperty('--n',n);$('#bsMini').style.setProperty('--n',n);
-  $('#bsInfo').textContent='Battleship '+n+'×'+n+' · Room '+g.code;$('#bsSnd').textContent=muted?'🔇':'🔊';
+  $('#bsInfo').textContent='Battleship '+n+'×'+n+' · '+bsFleet().length+' ships · '+(bsLocal()?'Vs computer':'Room '+g.code);$('#bsSnd').textContent=muted?'🔇':'🔊';
   bsPlayers();
   const placing=g.status==='placing';$('#bsPlace').classList.toggle('hide',!placing||mi<0);$('#bsFight').classList.toggle('hide',placing);
   if(placing){
-    const sizes=FLEETS[n];const placed=new Set(bs.ships.map((s,i)=>i));
+    const sizes=bsFleet();const placed=new Set(bs.ships.map((s,i)=>i));
     grid.classList.remove('dis');grid.innerHTML=bsGridHTML(n,(x,y)=>bsShipClass(bs.ships,x,y));
     $('#bsShips').innerHTML=sizes.map((len,i)=>`<button data-i="${i}" class="${i<bs.ships.length?'done':''}${i===bs.cur?' cur':''}" aria-label="${SHIPN[len]} ${len}">${'<i></i>'.repeat(len)}</button>`).join('');
     const done=bs.ships.length===sizes.length,iAmReady=g.ready?.[mi];
@@ -1261,8 +1296,8 @@ $('#bsGrid').addEventListener('click',e=>{
   if(g.status==='placing'){
     if(g.ready?.[mi])return;
     const hitIdx=bs.ships.findIndex(s=>bsCells(s).some(([a,b])=>a===x&&b===y));
-    if(hitIdx>=0){const s=bs.ships.splice(hitIdx,1)[0];bs.cur=bs.ships.length;FLEETS[n].forEach((len,i)=>{});bsRender();return}
-    const sizes=FLEETS[n];if(bs.ships.length>=sizes.length)return;
+    if(hitIdx>=0){const s=bs.ships.splice(hitIdx,1)[0];bs.cur=bs.ships.length;bsRender();return}
+    const sizes=bsFleet();if(bs.ships.length>=sizes.length)return;
     const len=sizes.slice().sort((a,b)=>b-a).filter((l,i,arr)=>arr.filter(v=>v===l).length>bs.ships.filter(s=>s.len===l).length)[0];
     const s={len,dir:bs.dir,x,y};if(!bsFits(bs.ships,s,n)){toast("It doesn't fit there");return}
     bs.ships.push(s);bs.cur=bs.ships.length;tone(600,.06,{type:'triangle',vol:.08});bsRender();return;
@@ -1277,10 +1312,10 @@ $('#bsFire').addEventListener('click',()=>{
 });
 $('#bsZoom').addEventListener('click',()=>{bs.zoom=!bs.zoom;bsRender();if(bs.zoom&&bs.sel){const w=$('#bsWrap'),n=g.grid,gs=w.clientWidth*2;w.scrollLeft=bs.sel[0]/n*gs-w.clientWidth/2;w.scrollTop=bs.sel[1]/n*gs-w.clientWidth/2}});
 $('#bsRot').addEventListener('click',()=>{bs.dir=bs.dir==='h'?'v':'h';bsRender()});
-$('#bsRand').addEventListener('click',()=>{const r=bsRandom(g.grid,FLEETS[g.grid]);if(r){bs.ships=r;bs.cur=r.length;bsRender()}});
+$('#bsRand').addEventListener('click',()=>{const r=bsRandom(g.grid,bsFleet());if(r){bs.ships=r;bs.cur=r.length;bsRender()}});
 $('#bsClear').addEventListener('click',()=>{bs.ships=[];bs.cur=0;bsRender()});
 $('#bsReady').addEventListener('click',()=>{
-  const mi=bsMe();if(!g||g.status!=='placing'||bs.ships.length!==FLEETS[g.grid].length)return;bsSave();
+  const mi=bsMe();if(!g||g.status!=='placing'||bs.ships.length!==bsFleet().length)return;bsSave();
   if(g.host===me){bsMarkReady(mi)}
   else{let tries=0;const send=()=>{if(!g||g.status!=='placing'||g.ready?.[mi]||tries++>15){clearInterval(bs.readySent);return}publish(TOP(roomCode)+'/req',{id:me,ready:true,round:g.round||1})};send();clearInterval(bs.readySent);bs.readySent=setInterval(send,2000)}
   $('#bsReady').disabled=true;
@@ -1289,13 +1324,70 @@ $('#bsReady').addEventListener('click',()=>{
 function bsMarkReady(i){const ng=clone(g);ng.ready=ng.ready||[false,false];if(ng.ready[i])return;ng.ready[i]=true;
   if(ng.ready[0]&&ng.ready[1]){ng.status='playing';ng.turn=Math.random()<.5?0:1;ng.pending=null;toast(bsName(ng.turn)+' fires first')}
   bsCommit(ng)}
-function bsStart(fromDoc){const d=fromDoc;const ng=Object.assign({},d,{status:'placing',round:(d.round||0)+1,ready:[false,false],shots:[[],[]],pending:null,turn:null,winner:null,players:d.players.slice(0,2).map((p,i)=>({id:p.id,name:p.name,c:i}))});bsCommit(ng)}
+function bsStart(fromDoc){const d=fromDoc;if(bsLocal())bs.cpuShips=bsRandom(d.grid,d.fleet||bsFleet());const ng=Object.assign({},d,{status:'placing',round:(d.round||0)+1,ready:[false,bsLocal()],shots:[[],[]],pending:null,turn:null,winner:null,players:d.players.slice(0,2).map((p,i)=>({id:p.id,name:p.name,c:i})),fleet:d.fleet||fleetFor(d.grid,(FLEETS[d.grid]||[]).length)});bsCommit(ng)}
 $('#bsAgain').addEventListener('click',()=>{if(g?.host!==me)return;$('#bsEnd').classList.add('hide');bsStart(g)});
 $('#bsMenu').addEventListener('click',()=>{$('#bsEnd').classList.add('hide');leaveGame(true)});
 $('#bsEnd').addEventListener('click',e=>{if(e.target.id==='bsEnd')$('#bsEnd').classList.add('hide')});
-$('#bsBack').addEventListener('click',()=>{$('#confirmTxt').textContent='You can rejoin from the room link while the game is on.';$('#confirm').classList.remove('hide')});
+$('#bsBack').addEventListener('click',()=>{$('#confirmTxt').textContent=bsLocal()?'This game will end.':'You can rejoin from the room link while the game is on.';$('#confirm').classList.remove('hide')});
 $('#bsSnd').addEventListener('click',()=>{setMute(!muted);bsRender()});
 addEventListener('resize',()=>{if(g?.game==='bs'&&!$('#sBS').classList.contains('hide'))bsRender()});
+/* ---------- Battleship vs computer: this phone also plays the computer's side ---------- */
+function bsLocal(){return mode==='local'&&g?.game==='bs'}
+/* where the computer fires: Easy = random; Smart = hunt by likely squares, then finish off a ship it has hit */
+function cpuTarget(){
+  const n=g.grid,shots=g.shots[1]||[],shot=new Set(),sunkCells=new Set(),hits=[];
+  shots.forEach(s=>{shot.add(s.x+','+s.y);if(s.ship)s.ship.forEach(([x,y])=>sunkCells.add(x+','+y))});
+  shots.forEach(s=>{if(s.r==='h'&&!sunkCells.has(s.x+','+s.y))hits.push([s.x,s.y])});
+  const free=(x,y)=>x>=0&&y>=0&&x<n&&y<n&&!shot.has(x+','+y);
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(bs.level===1){const all=[];for(let x=0;x<n;x++)for(let y=0;y<n;y++)if(free(x,y))all.push([x,y]);return pick(all)}
+  /* squares that cannot hold a ship: next to a sunk ship, or diagonal to a hit (ships never touch) */
+  const blocked=new Set();
+  shots.forEach(s=>{if(s.ship)s.ship.forEach(([x,y])=>{for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)blocked.add((x+dx)+','+(y+dy))})});
+  hits.forEach(([x,y])=>[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dx,dy])=>blocked.add((x+dx)+','+(y+dy))));
+  const ok=(x,y)=>free(x,y)&&!blocked.has(x+','+y);
+  if(hits.length){
+    let cand=[];
+    if(hits.length>=2){const sameRow=hits.every(h=>h[1]===hits[0][1]),sameCol=hits.every(h=>h[0]===hits[0][0]);
+      if(sameRow){const xs=hits.map(h=>h[0]),y=hits[0][1];cand=[[Math.min(...xs)-1,y],[Math.max(...xs)+1,y]]}
+      else if(sameCol){const ys=hits.map(h=>h[1]),x=hits[0][0];cand=[[x,Math.min(...ys)-1],[x,Math.max(...ys)+1]]}}
+    if(!cand.filter(c=>ok(...c)).length)cand=hits.flatMap(([x,y])=>[[x+1,y],[x-1,y],[x,y+1],[x,y-1]]);
+    cand=cand.filter(c=>ok(...c));if(cand.length)return pick(cand);
+  }
+  /* hunt: count how many ways the ships still afloat could cover each square */
+  const sunkLens=shots.filter(s=>s.ship).map(s=>s.ship.length),left=bsFleet().slice();sunkLens.forEach(l=>{const i=left.indexOf(l);if(i>=0)left.splice(i,1)});
+  const score=new Map();let best=0;
+  for(const len of left)for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(const d of['h','v']){
+    const cs=[];for(let i=0;i<len;i++)cs.push(d==='h'?[x+i,y]:[x,y+i]);if(!cs.every(([a,b])=>ok(a,b)))continue;
+    cs.forEach(([a,b])=>{const k=a+','+b,v=(score.get(k)||0)+1;score.set(k,v);if(v>best)best=v})}
+  const top=[];score.forEach((v,k)=>{if(v>=best*.85)top.push(k.split(',').map(Number))});
+  if(top.length)return pick(top);
+  const all=[];for(let x=0;x<n;x++)for(let y=0;y<n;y++)if(free(x,y))all.push([x,y]);return pick(all);
+}
+/* the computer answers your shots from its own hidden fleet */
+function cpuAnswer(p){
+  const key=(g.round||1)+':cpu:'+p.x+','+p.y;if(bs.cpuAnswered===key)return;bs.cpuAnswered=key;
+  const hits=new Set();(g.shots[p.by]||[]).forEach(s=>{if(s.r!=='m')hits.add(s.x+','+s.y);if(s.ship)s.ship.forEach(([x,y])=>hits.add(x+','+y))});
+  const ship=bs.cpuShips.find(sh=>bsCells(sh).some(([x,y])=>x===p.x&&y===p.y));
+  const res={x:p.x,y:p.y,r:'m'};
+  if(ship){hits.add(p.x+','+p.y);const cells=bsCells(ship);res.r=cells.every(([x,y])=>hits.has(x+','+y))?'s':'h';if(res.r==='s')res.ship=cells}
+  const ng=clone(g);ng.shots[p.by].push(res);ng.pending=null;
+  if(bs.cpuShips.every(sh=>bsCells(sh).every(([x,y])=>hits.has(x+','+y)))){ng.status='done';ng.winner=p.by}else ng.turn=1-p.by;
+  if(res.r==='s'&&Math.random()<.7)setTimeout(()=>showEmo(1,['😭','😱','😡'][Math.floor(Math.random()*3)]),1200);
+  bsCommit(ng);
+}
+function cpuStep(){
+  clearTimeout(bs.cpuT);if(!bsLocal()||g.status!=='playing')return;
+  if(g.pending&&g.pending.by===0){const p=g.pending;bs.cpuT=setTimeout(()=>{if(g?.pending===p)cpuAnswer(p)},350);return}
+  if(!g.pending&&g.turn===1){const seq=g.seq;bs.cpuT=setTimeout(()=>{if(!bsLocal()||g.seq!==seq||g.turn!==1||g.pending)return;const[x,y]=cpuTarget();const ng=clone(g);ng.pending={by:1,x,y};bsCommit(ng)},900+Math.random()*500)}
+}
+function startBsLocal(grid,ships,level){
+  leaveGame(false);mode='local';bs.level=level;bs.key='';
+  const fleet=fleetFor(grid,ships);bs.cpuShips=bsRandom(grid,fleet);
+  g={v:1,code:'cpu'+Date.now().toString(36),host:me,game:'bs',grid,fleet,seats:2,status:'placing',round:1,ready:[false,true],shots:[[],[]],pending:null,turn:null,winner:null,
+     players:[{id:me,name:myName||'Player',c:0},{id:'cpu',name:level===1?'Easy CPU':'CPU',c:1}],seq:1};
+  bsOnState(g,null);
+}
 function bsDemo(){const n=10;let s=`<svg viewBox="0 0 ${n} ${n}" aria-hidden="true"><rect width="${n}" height="${n}" fill="#1565c0"/>`;
   for(let i=1;i<n;i++)s+=`<path d="M${i} 0V${n}M0 ${i}H${n}" stroke="rgba(255,255,255,.18)" stroke-width=".04"/>`;
   [[1,1,4,'h'],[7,2,3,'v'],[2,6,5,'h'],[8,7,2,'v']].forEach(([x,y,l,d])=>s+=`<rect x="${x+.1}" y="${y+.15}" width="${d==='h'?l-.2:.8}" height="${d==='h'?.7:l-.3}" rx=".35" fill="#8a97a8"/>`);
